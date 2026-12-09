@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { Loader2, Ticket, AlertCircle } from 'lucide-react';
+import { Loader2, Ticket, AlertCircle, Upload, CheckCircle2 } from 'lucide-react';
 import { buildRegistrationSchema } from '@/validations/registration.schema';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,6 +26,7 @@ export function PublicRegForm({ event, categories, overallRemaining, accentColor
   const [fieldErrors, setFieldErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [uploadingField, setUploadingField] = useState('');
 
   const now = new Date();
   const notStarted = now < new Date(event.regStartDate);
@@ -47,6 +48,25 @@ export function PublicRegForm({ event, categories, overallRemaining, accentColor
       ? current.filter((o) => o !== option)
       : [...current, option];
     updateVal(id, next);
+  }
+
+  async function handleFileUpload(id, file) {
+    if (!file) return;
+    setUploadingField(id);
+    setFieldErrors((p) => ({ ...p, [id]: undefined }));
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('folder', 'eventcraft/submissions');
+      const res = await fetch('/api/upload', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Upload failed');
+      updateVal(id, data.url);
+    } catch (err) {
+      setFieldErrors((p) => ({ ...p, [id]: err.message }));
+    } finally {
+      setUploadingField('');
+    }
   }
 
   async function handleSubmit(e) {
@@ -233,6 +253,33 @@ export function PublicRegForm({ event, categories, overallRemaining, accentColor
                           {opt}
                         </label>
                       ))}
+                    </div>
+                  ) : field.type === 'file' ? (
+                    <div className="space-y-1.5">
+                      <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-2.5 text-xs text-slate-700 hover:border-[#EA580C]">
+                        {uploadingField === field.id ? (
+                          <>
+                            <Loader2 className="h-3.5 w-3.5 animate-spin text-[#EA580C]" />
+                            Uploading...
+                          </>
+                        ) : values[field.id] ? (
+                          <>
+                            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                            File uploaded (click to replace)
+                          </>
+                        ) : (
+                          <>
+                            <Upload className="h-3.5 w-3.5 text-slate-400" />
+                            Upload PDF or Image (max 5MB)
+                          </>
+                        )}
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp,application/pdf"
+                          className="hidden"
+                          onChange={(e) => handleFileUpload(field.id, e.target.files?.[0])}
+                        />
+                      </label>
                     </div>
                   ) : (
                     <Input

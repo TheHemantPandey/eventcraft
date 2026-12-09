@@ -17,6 +17,7 @@ const FIELD_TYPES = [
   { value: 'radio', label: 'Radio Buttons' },
   { value: 'checkbox', label: 'Checkbox' },
   { value: 'date', label: 'Date' },
+  { value: 'file', label: 'File Upload (PDF/Image)' },
 ];
 
 const PRESETS = [
@@ -194,16 +195,72 @@ export function FormBuilder({ fields, onChange, onSave, saving }) {
                     </div>
                   ) : null}
 
-                  <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={Boolean(field.required)}
-                      disabled={field.locked}
-                      onChange={(e) => updateField(field.id, { required: e.target.checked })}
-                      className="h-4 w-4 accent-[#EA580C]"
-                    />
-                    Mandatory field
-                  </label>
+                  <div className="flex flex-wrap items-center gap-4">
+                    <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(field.required)}
+                        disabled={field.locked}
+                        onChange={(e) => updateField(field.id, { required: e.target.checked })}
+                        className="h-4 w-4 accent-[#EA580C]"
+                      />
+                      Mandatory field
+                    </label>
+
+                    {!field.locked && (field.type === 'short_text' || field.type === 'long_text') ? (
+                      <div className="flex items-center gap-2 text-xs text-slate-600">
+                        <span>Min chars:</span>
+                        <Input
+                          type="number"
+                          className="h-7 w-16 text-xs"
+                          value={field.validation?.minLength || ''}
+                          onChange={(e) =>
+                            updateField(field.id, {
+                              validation: { ...(field.validation || {}), minLength: e.target.value },
+                            })
+                          }
+                        />
+                        <span>Max:</span>
+                        <Input
+                          type="number"
+                          className="h-7 w-16 text-xs"
+                          value={field.validation?.maxLength || ''}
+                          onChange={(e) =>
+                            updateField(field.id, {
+                              validation: { ...(field.validation || {}), maxLength: e.target.value },
+                            })
+                          }
+                        />
+                      </div>
+                    ) : null}
+
+                    {!field.locked && field.type === 'number' ? (
+                      <div className="flex items-center gap-2 text-xs text-slate-600">
+                        <span>Min:</span>
+                        <Input
+                          type="number"
+                          className="h-7 w-16 text-xs"
+                          value={field.validation?.min ?? ''}
+                          onChange={(e) =>
+                            updateField(field.id, {
+                              validation: { ...(field.validation || {}), min: e.target.value },
+                            })
+                          }
+                        />
+                        <span>Max:</span>
+                        <Input
+                          type="number"
+                          className="h-7 w-16 text-xs"
+                          value={field.validation?.max ?? ''}
+                          onChange={(e) =>
+                            updateField(field.id, {
+                              validation: { ...(field.validation || {}), max: e.target.value },
+                            })
+                          }
+                        />
+                      </div>
+                    ) : null}
+                  </div>
                 </div>
               );
             })}

@@ -5,6 +5,7 @@ import prisma from '@/lib/prisma';
 import { formatDate } from '@/lib/utils';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { QrTicketCard } from '@/components/public-event/QrTicketCard';
 
 export const dynamic = 'force-dynamic';
 
@@ -69,6 +70,13 @@ export default async function RegistrationConfirmationPage({ params }) {
                 {registration.registrationCode}
               </p>
             </div>
+
+            <QrTicketCard
+              registrationCode={registration.registrationCode}
+              eventName={registration.event.name}
+              participantName={registration.participantName}
+              ticketName={registration.ticketCategory.name}
+            />
 
             <div className="space-y-2.5 text-sm">
               <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-2">

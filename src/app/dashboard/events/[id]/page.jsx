@@ -22,6 +22,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ParticipantModal } from '@/components/event-manage/ParticipantModal';
+import { RegistrationsChart } from '@/components/event-manage/RegistrationsChart';
 import { formatDate } from '@/lib/utils';
 
 export default function EventManagePage({ params }) {
@@ -30,6 +31,7 @@ export default function EventManagePage({ params }) {
 
   const [event, setEvent] = useState(null);
   const [participants, setParticipants] = useState([]);
+  const [registrationDates, setRegistrationDates] = useState([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [error, setError] = useState('');
@@ -57,6 +59,7 @@ export default function EventManagePage({ params }) {
       if (!res.ok) throw new Error(json.error || 'Failed to load event');
       setEvent(json.event);
       setParticipants(json.participants || []);
+      setRegistrationDates(json.registrationDates || []);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -328,6 +331,9 @@ export default function EventManagePage({ params }) {
           })}
         </CardContent>
       </Card>
+
+      {/* Registrations Over Time Chart */}
+      <RegistrationsChart registrationDates={registrationDates} />
 
       {/* Participant Management Table */}
       <Card>
