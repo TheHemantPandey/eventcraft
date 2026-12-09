@@ -1,10 +1,36 @@
 # EventCraft — Event Management & Registration Platform
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-eventcraft.hemantpandey.in-EA580C?style=for-the-badge&logo=vercel&logoColor=white)](https://eventcraft.hemantpandey.in/)
+[![Portfolio](https://img.shields.io/badge/Portfolio-hemantpandey.in-0F172A?style=for-the-badge&logo=googlechrome&logoColor=white)](https://hemantpandey.in/)
+[![Next.js](https://img.shields.io/badge/Next.js-15-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Prisma%206-336791?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Vitest](https://img.shields.io/badge/Tests-Vitest%20Passing-059669?style=for-the-badge&logo=vitest&logoColor=white)](https://vitest.dev/)
+
 EventCraft is a full-stack multi-tenant event management and registration platform where organizations sign up, create events, design custom no-code event landing pages, build dynamic registration forms, manage free ticket categories with capacity limits, and track attendees from a unified dashboard.
+
+- **Live Deployment:** [https://eventcraft.hemantpandey.in/](https://eventcraft.hemantpandey.in/)
+- **Author & Portfolio:** Hemant Pandey ([https://hemantpandey.in/](https://hemantpandey.in/))
 
 ---
 
-## Tech Stack & Rationale
+## 📸 Screenshots
+
+| Public Homepage & Live Directory | Public Event Page & Registration |
+|---|---|
+| ![Public Homepage](docs/screenshots/home.png) | ![Public Event Page](docs/screenshots/event-page.png) |
+
+| Organization Dashboard | No-Code Landing Page Studio |
+|---|---|
+| ![Organization Dashboard](docs/screenshots/dashboard.png) | ![Landing Page Studio](docs/screenshots/studio.png) |
+
+| Event Analytics & Registrations Chart | Platform Admin Console |
+|---|---|
+| ![Event Analytics](docs/screenshots/analytics.png) | ![Admin Console](docs/screenshots/admin.png) |
+
+---
+
+## 🛠️ Tech Stack & Rationale
 
 | Layer | Choice | Why We Chose It |
 |---|---|---|
@@ -19,7 +45,7 @@ EventCraft is a full-stack multi-tenant event management and registration platfo
 
 ---
 
-## Local Setup Instructions
+## 🚀 Local Setup Instructions
 
 ### 1. Prerequisites
 - **Node.js** `v18+` (tested on `v26.13.1`)
@@ -61,7 +87,7 @@ npm run build
 
 ---
 
-## Database Schema & ER Diagram
+## 🗄️ Database Schema & ER Diagram
 
 ```mermaid
 erDiagram
@@ -144,7 +170,7 @@ erDiagram
 
 ---
 
-## Seeded Test Credentials
+## 🔐 Seeded Test Credentials
 
 After running `npx prisma db seed`, the following accounts and sample event are ready immediately:
 
@@ -173,7 +199,7 @@ After running `npx prisma db seed`, the following accounts and sample event are 
 
 ---
 
-## Features Completed
+## ✨ Features Completed
 
 ### Core Modules (1–9 + 11)
 1. **Organization Registration & Authentication (Module 1):** Sign up with logo upload, login/logout, `httpOnly` JWT cookies (`ec_org_token`), edge middleware protection, and strict server-side `organizationId` ownership checks on all dashboard/event APIs.
@@ -208,3 +234,10 @@ After running `npx prisma db seed`, the following accounts and sample event are 
 3. **One Registration Per Email Per Event:** Enforced via `@@unique([eventId, participantEmail])` (`409 Conflict`) to prevent duplicate ticket hoarding.
 4. **Non-Blocking Email Delivery:** Resend confirmation emails are wrapped in a `try/catch` so missing `RESEND_API_KEY` or sandbox domain restrictions in local/demo environments never block registration or QR ticket generation.
 5. **Event Modes:** Events support `ONLINE` and `OFFLINE` modes cleanly.
+
+---
+
+## 👨‍💻 Author
+
+- **Hemant Pandey** — Portfolio: [https://hemantpandey.in/](https://hemantpandey.in/)
+- **Live Demo:** [https://eventcraft.hemantpandey.in/](https://eventcraft.hemantpandey.in/)

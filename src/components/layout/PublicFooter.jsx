@@ -91,7 +91,19 @@ export function PublicFooter() {
 
         <div className="mt-10 flex flex-col items-center justify-between gap-2 border-t border-slate-800 pt-6 text-xs text-slate-400 sm:flex-row">
           <p>© 2026 EventCraft. All rights reserved.</p>
-          <p className="text-slate-500">Built with Next.js, PostgreSQL &amp; Prisma</p>
+          <p className="text-slate-400">
+            Built by{' '}
+            <a
+              href="https://hemantpandey.in/"
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-white hover:text-[#EA580C] transition-colors"
+            >
+              Hemant Pandey
+            </a>{' '}
+            <span className="text-slate-600">•</span>{' '}
+            <span className="text-slate-500">Next.js, PostgreSQL &amp; Prisma</span>
+          </p>
         </div>
       </div>
     </footer>
