@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { requireOrgSession } from '@/lib/auth';
 import { getOrgEventById } from '@/services/event.service';
+import { updateTicketsSchema } from '@/validations/event.schema';
 
 export async function PUT(request, { params }) {
   const session = await requireOrgSession();
@@ -20,20 +21,25 @@ export async function PUT(request, { params }) {
 
   try {
     const body = await request.json();
-    const { maxRegistrations, regStartDate, regEndDate, ticketCategories } = body;
+    const parsed = updateTicketsSchema.safeParse(body);
 
-    if (!Array.isArray(ticketCategories) || ticketCategories.length === 0) {
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: 'At least one ticket category is required.' },
+        {
+          error: parsed.error.issues[0]?.message || 'Invalid ticket configuration.',
+          issues: parsed.error.issues,
+        },
         { status: 400 }
       );
     }
+
+    const { maxRegistrations, regStartDate, regEndDate, ticketCategories } = parsed.data;
 
     await prisma.$transaction(async (tx) => {
       await tx.event.update({
         where: { id },
         data: {
-          maxRegistrations: Number(maxRegistrations),
+          maxRegistrations,
           regStartDate: new Date(regStartDate),
           regEndDate: new Date(regEndDate),
         },
@@ -60,9 +66,9 @@ export async function PUT(request, { params }) {
           await tx.ticketCategory.update({
             where: { id: tier.id },
             data: {
-              name: String(tier.name).trim(),
+              name: tier.name,
               description: tier.description || null,
-              capacity: Number(tier.capacity),
+              capacity: tier.capacity,
               sortOrder: i,
             },
           });
@@ -70,9 +76,9 @@ export async function PUT(request, { params }) {
           await tx.ticketCategory.create({
             data: {
               eventId: id,
-              name: String(tier.name).trim(),
+              name: tier.name,
               description: tier.description || null,
-              capacity: Number(tier.capacity),
+              capacity: tier.capacity,
               sortOrder: i,
             },
           });

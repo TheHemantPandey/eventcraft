@@ -15,10 +15,12 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { useToast } from '@/components/ui/toast';
 import { formatDate } from '@/lib/utils';
 
 export default function AdminDashboardPage() {
   const router = useRouter();
+  const { toast } = useToast();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState('orgs');
@@ -46,21 +48,53 @@ export default function AdminDashboardPage() {
   }, []);
 
   async function toggleOrg(orgId, nextActive) {
-    await fetch(`/api/admin/orgs/${orgId}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ isActive: nextActive }),
-    });
-    loadOverview();
+    try {
+      const res = await fetch(`/api/admin/orgs/${orgId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isActive: nextActive }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json.error || 'Failed to update organization status');
+      }
+      toast({
+        title: nextActive ? 'Organization activated' : 'Organization deactivated',
+        variant: 'success',
+      });
+      loadOverview();
+    } catch (err) {
+      toast({
+        title: 'Action failed',
+        description: err.message || 'Could not update organization.',
+        variant: 'error',
+      });
+    }
   }
 
   async function updateEventStatus(eventId, status) {
-    await fetch(`/api/admin/events/${eventId}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status }),
-    });
-    loadOverview();
+    try {
+      const res = await fetch(`/api/admin/events/${eventId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json.error || 'Failed to update event status');
+      }
+      toast({
+        title: status === 'TAKEDOWN' ? 'Event taken down' : 'Event restored',
+        variant: 'success',
+      });
+      loadOverview();
+    } catch (err) {
+      toast({
+        title: 'Action failed',
+        description: err.message || 'Could not update event status.',
+        variant: 'error',
+      });
+    }
   }
 
   async function handleLogout() {

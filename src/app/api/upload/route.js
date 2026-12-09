@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { uploadToCloudinary } from '@/lib/cloudinary';
+import { requireOrgSession } from '@/lib/auth';
+import prisma from '@/lib/prisma';
 
 const ALLOWED_MIME_TYPES = new Set([
   'image/jpeg',
@@ -14,6 +16,34 @@ const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
 export async function POST(request) {
   try {
     const formData = await request.formData();
+    const session = await requireOrgSession();
+
+    if (!session) {
+      const eventSlug = String(formData.get('eventSlug') || '').trim();
+      if (!eventSlug) {
+        return NextResponse.json({ error: 'Unauthorized upload request.' }, { status: 401 });
+      }
+
+      const event = await prisma.event.findUnique({
+        where: { slug: eventSlug },
+        select: {
+          status: true,
+          formSchema: true,
+          organization: { select: { isActive: true } },
+        },
+      });
+
+      const hasFileField =
+        Array.isArray(event?.formSchema) && event.formSchema.some((f) => f?.type === 'file');
+
+      if (!event || !event.organization?.isActive || event.status !== 'PUBLISHED' || !hasFileField) {
+        return NextResponse.json(
+          { error: 'File uploads are not enabled for this event.' },
+          { status: 403 }
+        );
+      }
+    }
+
     const file = formData.get('file');
     const folder = String(formData.get('folder') || 'eventcraft/uploads');
 

@@ -15,11 +15,19 @@ export async function PATCH(request, { params }) {
     return NextResponse.json({ error: 'isActive boolean is required.' }, { status: 400 });
   }
 
-  const org = await prisma.organization.update({
-    where: { id },
-    data: { isActive: body.isActive },
-    select: { id: true, isActive: true },
-  });
+  try {
+    const org = await prisma.organization.update({
+      where: { id },
+      data: { isActive: body.isActive },
+      select: { id: true, isActive: true },
+    });
 
-  return NextResponse.json({ organization: org });
+    return NextResponse.json({ organization: org });
+  } catch (err) {
+    if (err?.code === 'P2025') {
+      return NextResponse.json({ error: 'Organization not found.' }, { status: 404 });
+    }
+    console.error('Admin toggle org error:', err);
+    return NextResponse.json({ error: 'Failed to update organization.' }, { status: 500 });
+  }
 }

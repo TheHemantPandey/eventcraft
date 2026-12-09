@@ -66,8 +66,20 @@ export async function POST(request, { params }) {
       return NextResponse.json({ error: err.message }, { status: err.statusCode });
     }
     if (err?.code === 'P2002') {
+      const target = err?.meta?.target;
+      const isEmailDuplicate = Array.isArray(target)
+        ? target.includes('participantEmail')
+        : String(target || '').includes('participantEmail');
+
+      if (isEmailDuplicate) {
+        return NextResponse.json(
+          { error: 'You have already registered for this event with this email.' },
+          { status: 409 }
+        );
+      }
+
       return NextResponse.json(
-        { error: 'You have already registered for this event with this email.' },
+        { error: 'Registration failed due to a temporary conflict. Please try again.' },
         { status: 409 }
       );
     }
