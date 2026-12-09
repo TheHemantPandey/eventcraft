@@ -159,6 +159,18 @@ After running `npx prisma db seed`, the following accounts and sample event are 
 - **Live Sample Event:**
   - **Public URL:** `/event/buildwithai-summit-2027`
 
+> **Tip:** Both `/login` and `/admin/login` include a one-click **"Fill Demo Credentials"** button for instant testing.
+
+---
+
+## How to Use (End-to-End Walkthrough)
+
+1. **Explore Public Events (`/`):** Browse all `PUBLISHED` events on the homepage directory, filter by category or search by title/venue/organization, and click **Register →** on any event.
+2. **Register as a Visitor (`/event/[slug]`):** Pick a free ticket tier, fill in the dynamic registration form (including any custom fields or file uploads), and receive an instant **Registration ID** + downloadable **QR Code Ticket** on `/event/[slug]/confirmation/[code]`.
+3. **Create & Customize Events (`/dashboard`):** Sign in at `/login`, view KPIs and recent registrations, click **+ New Event** for the 3-step creation wizard, then open **Studio** (`/dashboard/events/[id]/edit`) to customize the landing page (2 templates, colors/fonts, 7 drag-and-drop sections, live Desktop/Mobile preview), dynamic form builder, and ticket tiers.
+4. **Manage Attendees (`/dashboard/events/[id]`):** Track per-tier seat capacity and the **Registrations Over Time** chart, search/filter participants, inspect full answers in a modal, export RFC-4180 CSVs, or publish/unpublish/close/cancel/delete the event.
+5. **Platform Admin Moderation (`/admin`):** Sign in at `/admin/login` to view platform-wide metrics, activate/deactivate organizations, and take down or restore events.
+
 ---
 
 ## Features Completed
