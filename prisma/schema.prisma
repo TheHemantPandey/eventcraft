@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EventMode {
+  ONLINE
+  OFFLINE
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+  CANCELLED
+  TAKEDOWN
+}
+
+model Organization {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  phone        String
+  passwordHash String
+  logoUrl      String?
+  description  String?
+  isActive     Boolean  @default(true)
+  events       Event[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model Event {
+  id               String           @id @default(cuid())
+  organizationId   String
+  organization     Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  slug             String           @unique
+  name             String
+  description      String
+  category         String
+  date             DateTime
+  startTime        String
+  endTime          String
+  mode             EventMode        @default(OFFLINE)
+  venue            String
+  organizerDetails String?
+  contactEmail     String
+  contactPhone     String?
+  bannerUrl        String?
+  logoUrl          String?
+  galleryImages    Json?
+  promoVideoUrl    String?
+  status           EventStatus      @default(DRAFT)
+  maxRegistrations Int
+  regStartDate     DateTime
+  regEndDate       DateTime
+  landingConfig    Json
+  formSchema       Json
+  ticketCategories TicketCategory[]
+  registrations    Registration[]
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([organizationId])
+  @@index([status])
+}
+
+model TicketCategory {
+  id            String         @id @default(cuid())
+  eventId       String
+  event         Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  name          String
+  description   String?
+  capacity      Int
+  sortOrder     Int            @default(0)
+  registrations Registration[]
+
+  @@index([eventId])
+}
+
+model Registration {
+  id               String         @id @default(cuid())
+  registrationCode String         @unique
+  eventId          String
+  event            Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  ticketCategoryId String
+  ticketCategory   TicketCategory @relation(fields: [ticketCategoryId], references: [id])
+  participantName  String
+  participantEmail String
+  participantPhone String
+  responses        Json
+  createdAt        DateTime       @default(now())
+
+  @@unique([eventId, participantEmail])
+  @@index([eventId])
+  @@index([ticketCategoryId])
+  @@index([participantName])
+  @@index([participantEmail])
+  @@index([participantPhone])
+}
