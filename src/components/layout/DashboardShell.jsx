@@ -22,7 +22,7 @@ export function DashboardShell({ organization, children }) {
     try {
       await fetch('/api/auth/logout', { method: 'POST' });
       toast({ title: 'Signed out', description: 'You have been logged out safely.', variant: 'success' });
-      router.push('/login');
+      router.push('/');
       router.refresh();
     } catch {
       toast({ title: 'Logout failed', description: 'Please try again.', variant: 'error' });
