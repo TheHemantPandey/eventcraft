@@ -31,6 +31,40 @@ export function calculateSeatAvailability(event) {
   };
 }
 
+export function buildParticipantWhere(eventId, searchParams) {
+  const search = searchParams.get('search')?.trim();
+  const ticketCategoryId = searchParams.get('ticketCategoryId')?.trim();
+  const dateFrom = searchParams.get('dateFrom')?.trim();
+  const dateTo = searchParams.get('dateTo')?.trim();
+
+  const where = { eventId };
+
+  if (search) {
+    where.OR = [
+      { participantName: { contains: search, mode: 'insensitive' } },
+      { participantEmail: { contains: search, mode: 'insensitive' } },
+      { participantPhone: { contains: search, mode: 'insensitive' } },
+      { registrationCode: { contains: search, mode: 'insensitive' } },
+    ];
+  }
+
+  if (ticketCategoryId && ticketCategoryId !== 'ALL') {
+    where.ticketCategoryId = ticketCategoryId;
+  }
+
+  if (dateFrom || dateTo) {
+    where.createdAt = {};
+    if (dateFrom) {
+      where.createdAt.gte = new Date(`${dateFrom}T00:00:00.000Z`);
+    }
+    if (dateTo) {
+      where.createdAt.lte = new Date(`${dateTo}T23:59:59.999Z`);
+    }
+  }
+
+  return where;
+}
+
 export async function registerParticipant({ slug, ticketCategoryId, responses }) {
   return prisma.$transaction(async (tx) => {
     const event = await tx.event.findUnique({
