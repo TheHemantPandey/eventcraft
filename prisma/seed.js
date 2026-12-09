@@ -3,53 +3,21 @@ const bcrypt = require('bcryptjs');
 
 const prisma = new PrismaClient();
 
-async function main() {
-  const adminPasswordHash = await bcrypt.hash('Admin@123', 10);
-  const orgPasswordHash = await bcrypt.hash('CraftLabs@123', 10);
-
-  await prisma.adminUser.upsert({
-    where: { email: 'admin@eventcraft.dev' },
-    update: {},
-    create: {
-      name: 'Platform Admin',
-      email: 'admin@eventcraft.dev',
-      passwordHash: adminPasswordHash,
-    },
-  });
-
-  const org = await prisma.organization.upsert({
-    where: { email: 'org@craftlabs.in' },
-    update: {},
-    create: {
-      name: 'CraftLabs Tech Community',
-      email: 'org@craftlabs.in',
-      phone: '+91 98450 12345',
-      passwordHash: orgPasswordHash,
-      description:
-        'Bengaluru-based developer collective hosting hands-on AI, cloud, and product engineering summits across India.',
-      isActive: true,
-    },
-  });
-
-  const eventDate = new Date('2027-02-20T09:30:00.000Z');
-  const regStartDate = new Date('2026-12-01T00:00:00.000Z');
-  const regEndDate = new Date('2027-02-18T23:59:59.000Z');
-
-  const landingConfig = {
-    templateId: 'modern-summit',
+function buildLanding(name, description, venue, email, phone, templateId = 'modern-summit') {
+  return {
+    templateId,
     theme: {
       primaryColor: '#0F172A',
       accentColor: '#EA580C',
       fontFamily: 'Plus Jakarta Sans',
     },
     hero: {
-      heading: 'BuildWithAI Summit 2027 — Bengaluru',
-      subheading:
-        'A full-day gathering of engineers, founders, and researchers building production AI systems.',
+      heading: name,
+      subheading: description,
       highlights: [
-        '12+ practical engineering talks & live demos',
-        'Dedicated student & indie builder tracks',
-        'Networking lunch & open-source showcase',
+        'Curated sessions & hands-on learning',
+        'Community networking & Q&A',
+        'Free registration with instant QR pass',
       ],
     },
     sections: [
@@ -58,10 +26,7 @@ async function main() {
         type: 'about',
         title: 'About the Event',
         enabled: true,
-        data: {
-          content:
-            'BuildWithAI Summit brings together 300+ builders in Bengaluru for deep technical sessions on LLM evaluation, agent workflows, retrieval architecture, and real-world deployment lessons.',
-        },
+        data: { content: description },
       },
       {
         id: 'sec-schedule',
@@ -70,21 +35,9 @@ async function main() {
         enabled: true,
         data: {
           items: [
-            {
-              time: '09:30 AM',
-              title: 'Check-in & Morning Chai',
-              description: 'Badge pickup and community networking at the atrium.',
-            },
-            {
-              time: '10:30 AM',
-              title: 'Keynote: Reliable AI Systems in Production',
-              description: 'Lessons from scaling inference and evaluation pipelines.',
-            },
-            {
-              time: '02:00 PM',
-              title: 'Hands-on Workshop: Full-Stack AI Agents',
-              description: 'Build, trace, and benchmark tool-calling workflows.',
-            },
+            { time: '10:00 AM', title: 'Opening & Check-in', description: 'Welcome & badge pickup.' },
+            { time: '11:00 AM', title: 'Main Session', description: 'Deep-dive talk & live demo.' },
+            { time: '02:00 PM', title: 'Networking & Wrap-up', description: 'Open Q&A with speakers.' },
           ],
         },
       },
@@ -97,14 +50,8 @@ async function main() {
           items: [
             {
               name: 'Ananya Rao',
-              role: 'Principal ML Engineer, FinStack',
-              bio: 'Leads production NLP and retrieval systems for 4M+ monthly users.',
-              imageUrl: '',
-            },
-            {
-              name: 'Karthik Subramanian',
-              role: 'Co-Founder, DevPulse',
-              bio: 'Maintainer of open-source developer observability tools.',
+              role: 'Principal Engineer',
+              bio: 'Builds scalable cloud and AI systems.',
               imageUrl: '',
             },
           ],
@@ -114,23 +61,15 @@ async function main() {
         id: 'sec-sponsors',
         type: 'sponsors',
         title: 'Sponsors',
-        enabled: true,
-        data: {
-          items: [
-            { name: 'CloudScale India', tier: 'Gold Sponsor', logoUrl: '', link: '' },
-            { name: 'ByteForge Labs', tier: 'Community Partner', logoUrl: '', link: '' },
-          ],
-        },
+        enabled: false,
+        data: { items: [] },
       },
       {
         id: 'sec-venue',
         type: 'venue',
         title: 'Venue Details',
         enabled: true,
-        data: {
-          address: 'NIMHANS Convention Centre, Hosur Road, Bengaluru 560029',
-          notes: '5 mins walk from Lalbagh Metro Station. Paid basement parking available.',
-        },
+        data: { address: venue, notes: 'Carry your QR entry pass for quick check-in.' },
       },
       {
         id: 'sec-faqs',
@@ -140,12 +79,8 @@ async function main() {
         data: {
           items: [
             {
-              question: 'Is this event free to attend?',
-              answer: 'Yes, all passes are 100% free. Registration is required due to limited seating.',
-            },
-            {
-              question: 'Will lunch and Wi-Fi be provided?',
-              answer: 'Yes, lunch, coffee, and high-speed Wi-Fi are included for all confirmed attendees.',
+              question: 'Is registration free?',
+              answer: 'Yes, all ticket categories are 100% free.',
             },
           ],
         },
@@ -155,16 +90,14 @@ async function main() {
         type: 'contact',
         title: 'Contact Information',
         enabled: true,
-        data: {
-          email: 'events@craftlabs.in',
-          phone: '+91 98450 12345',
-          notes: 'Reach out for group student passes or accessibility requests.',
-        },
+        data: { email, phone, notes: '' },
       },
     ],
   };
+}
 
-  const formSchema = [
+function buildForm() {
+  return [
     {
       id: 'full_name',
       label: 'Full Name',
@@ -199,198 +132,321 @@ async function main() {
       id: 'organization_or_college',
       label: 'Company / College',
       type: 'short_text',
-      required: true,
+      required: false,
       locked: false,
-      placeholder: 'e.g., RVCE Bengaluru or Acme Tech',
+      placeholder: 'Your workplace or college',
       options: [],
-      validation: { minLength: 2, maxLength: 120 },
-    },
-    {
-      id: 'role',
-      label: 'Role',
-      type: 'dropdown',
-      required: true,
-      locked: false,
-      placeholder: 'Select your role',
-      options: ['Student', 'Software Engineer', 'Founder / Lead', 'Researcher'],
       validation: {},
     },
   ];
+}
 
-  const event = await prisma.event.upsert({
-    where: { slug: 'buildwithai-summit-2027' },
-    update: {},
-    create: {
-      organizationId: org.id,
-      slug: 'buildwithai-summit-2027',
-      name: 'BuildWithAI Summit 2027 — Bengaluru',
-      description:
-        'A full-day practitioner summit on production AI engineering, systems design, and open-source tooling.',
-      category: 'Technology',
-      date: eventDate,
-      startTime: '09:30',
-      endTime: '17:30',
-      mode: 'OFFLINE',
-      venue: 'NIMHANS Convention Centre, Hosur Road, Bengaluru',
-      organizerDetails: 'CraftLabs Tech Community',
-      contactEmail: 'events@craftlabs.in',
-      contactPhone: '+91 98450 12345',
-      status: 'PUBLISHED',
-      maxRegistrations: 250,
-      regStartDate,
-      regEndDate,
-      landingConfig,
-      formSchema,
-      ticketCategories: {
-        create: [
-          {
-            name: 'General Pass',
-            description: 'Full-day access to all talks, workshops, and lunch.',
-            capacity: 150,
-            sortOrder: 0,
-          },
-          {
-            name: 'Student Pass',
-            description: 'Discounted/free track for college students with valid ID.',
-            capacity: 75,
-            sortOrder: 1,
-          },
-          {
-            name: 'Speaker & VIP',
-            description: 'Reserved front-row seating and speaker lounge access.',
-            capacity: 25,
-            sortOrder: 2,
-          },
-        ],
-      },
-    },
-    include: { ticketCategories: true },
+async function seedOrgWithEvents({
+  name,
+  email,
+  phone,
+  passwordHash,
+  description,
+  eventsData,
+}) {
+  const org = await prisma.organization.create({
+    data: { name, email, phone, passwordHash, description, isActive: true },
   });
 
-  const existingCount = await prisma.registration.count({
-    where: { eventId: event.id },
-  });
+  const sampleAttendees = [
+    { name: 'Rohan Deshmukh', email: 'rohan.d@example.in', phone: '+91 98201 11223', org: 'Flipkart', tierIdx: 0 },
+    { name: 'Meera Nair', email: 'meera.n@example.in', phone: '+91 97400 22334', org: 'RVCE Bengaluru', tierIdx: 1 },
+    { name: 'Vikram Joshi', email: 'vikram.j@example.in', phone: '+91 99001 33445', org: 'Razorpay', tierIdx: 2 },
+    { name: 'Priya Menon', email: 'priya.m@example.in', phone: '+91 98860 44556', org: 'PES University', tierIdx: 1 },
+    { name: 'Aditya Kulkarni', email: 'aditya.k@example.in', phone: '+91 96112 55667', org: 'Postman', tierIdx: 0 },
+  ];
 
-  if (existingCount === 0 && event.ticketCategories.length >= 3) {
-    const [generalTier, studentTier, vipTier] = event.ticketCategories;
-
-    const sampleAttendees = [
-      {
-        code: 'EC-2027-1001',
-        tierId: generalTier.id,
-        name: 'Rohan Deshmukh',
-        email: 'rohan.deshmukh@example.in',
-        phone: '+91 98201 11223',
-        org: 'Flipkart',
-        role: 'Software Engineer',
-        daysAgo: 6,
-      },
-      {
-        code: 'EC-2027-1002',
-        tierId: studentTier.id,
-        name: 'Meera Nair',
-        email: 'meera.nair@example.in',
-        phone: '+91 97400 22334',
-        org: 'RVCE Bengaluru',
-        role: 'Student',
-        daysAgo: 5,
-      },
-      {
-        code: 'EC-2027-1003',
-        tierId: generalTier.id,
-        name: 'Vikramaditya Joshi',
-        email: 'vikram.joshi@example.in',
-        phone: '+91 99001 33445',
-        org: 'Razorpay',
-        role: 'Software Engineer',
-        daysAgo: 5,
-      },
-      {
-        code: 'EC-2027-1004',
-        tierId: vipTier.id,
-        name: 'Priya Menon',
-        email: 'priya.menon@example.in',
-        phone: '+91 98860 44556',
-        org: 'NeuralGrid Labs',
-        role: 'Founder / Lead',
-        daysAgo: 4,
-      },
-      {
-        code: 'EC-2027-1005',
-        tierId: studentTier.id,
-        name: 'Aditya Kulkarni',
-        email: 'aditya.k@example.in',
-        phone: '+91 96112 55667',
-        org: 'PES University',
-        role: 'Student',
-        daysAgo: 3,
-      },
-      {
-        code: 'EC-2027-1006',
-        tierId: generalTier.id,
-        name: 'Sneha Iyer',
-        email: 'sneha.iyer@example.in',
-        phone: '+91 98455 66778',
-        org: 'Postman',
-        role: 'Software Engineer',
-        daysAgo: 2,
-      },
-      {
-        code: 'EC-2027-1007',
-        tierId: studentTier.id,
-        name: 'Arjun Verma',
-        email: 'arjun.verma@example.in',
-        phone: '+91 97310 77889',
-        org: 'IIIT Bangalore',
-        role: 'Researcher',
-        daysAgo: 2,
-      },
-      {
-        code: 'EC-2027-1008',
-        tierId: generalTier.id,
-        name: 'Divya Krishnan',
-        email: 'divya.k@example.in',
-        phone: '+91 99802 88990',
-        org: 'Swiggy',
-        role: 'Software Engineer',
-        daysAgo: 1,
-      },
-      {
-        code: 'EC-2027-1009',
-        tierId: vipTier.id,
-        name: 'Siddharth Gupta',
-        email: 'siddharth.g@example.in',
-        phone: '+91 98111 99001',
-        org: 'Kalaari Tech',
-        role: 'Founder / Lead',
-        daysAgo: 0,
-      },
-    ];
-
-    for (const attendee of sampleAttendees) {
-      const createdAt = new Date(Date.now() - attendee.daysAgo * 24 * 60 * 60 * 1000);
-      await prisma.registration.create({
-        data: {
-          registrationCode: attendee.code,
-          eventId: event.id,
-          ticketCategoryId: attendee.tierId,
-          participantName: attendee.name,
-          participantEmail: attendee.email,
-          participantPhone: attendee.phone,
-          responses: {
-            full_name: attendee.name,
-            email: attendee.email,
-            phone: attendee.phone,
-            organization_or_college: attendee.org,
-            role: attendee.role,
-          },
-          createdAt,
+  for (let i = 0; i < eventsData.length; i++) {
+    const ev = eventsData[i];
+    const createdEvent = await prisma.event.create({
+      data: {
+        organizationId: org.id,
+        slug: ev.slug,
+        name: ev.name,
+        description: ev.description,
+        category: ev.category,
+        date: ev.date,
+        startTime: ev.startTime || '10:00',
+        endTime: ev.endTime || '17:00',
+        mode: ev.mode || 'OFFLINE',
+        venue: ev.venue,
+        organizerDetails: name,
+        contactEmail: email,
+        contactPhone: phone,
+        status: ev.status || 'PUBLISHED',
+        maxRegistrations: 200,
+        regStartDate: new Date('2026-01-01T00:00:00.000Z'),
+        regEndDate: ev.regEndDate || new Date('2027-12-31T23:59:59.000Z'),
+        landingConfig: buildLanding(
+          ev.name,
+          ev.description,
+          ev.venue,
+          email,
+          phone,
+          i % 2 === 0 ? 'modern-summit' : 'minimal-editorial'
+        ),
+        formSchema: buildForm(),
+        ticketCategories: {
+          create: [
+            { name: 'Guest Pass', description: 'Open general admission pass.', capacity: 100, sortOrder: 0 },
+            { name: 'Student Pass', description: 'For college students with valid ID.', capacity: 60, sortOrder: 1 },
+            { name: 'Member Pass', description: 'Community members & priority seating.', capacity: 40, sortOrder: 2 },
+          ],
         },
-      });
+      },
+      include: { ticketCategories: { orderBy: { sortOrder: 'asc' } } },
+    });
+
+    if (createdEvent.status === 'PUBLISHED') {
+      const regCount = (i % 3) + 2; // 2 to 4 sample registrations per published event
+      for (let r = 0; r < regCount; r++) {
+        const person = sampleAttendees[(i + r) % sampleAttendees.length];
+        const tier = createdEvent.ticketCategories[person.tierIdx % createdEvent.ticketCategories.length];
+        const uniqueSuffix = `${org.id.slice(-3).toUpperCase()}${i}${r}`;
+        await prisma.registration.create({
+          data: {
+            registrationCode: `EC-27-${uniqueSuffix}`,
+            eventId: createdEvent.id,
+            ticketCategoryId: tier.id,
+            participantName: person.name,
+            participantEmail: `${ev.slug.slice(0, 8)}.${r}.${person.email}`,
+            participantPhone: person.phone,
+            responses: {
+              full_name: person.name,
+              email: `${ev.slug.slice(0, 8)}.${r}.${person.email}`,
+              phone: person.phone,
+              organization_or_college: person.org,
+            },
+            createdAt: new Date(Date.now() - r * 24 * 60 * 60 * 1000),
+          },
+        });
+      }
     }
   }
 
-  console.log('Seed completed: Admin, CraftLabs Org, BuildWithAI Summit 2027, and 9 registrations.');
+  return org;
+}
+
+async function main() {
+  // Clean reset of all existing data
+  await prisma.registration.deleteMany({});
+  await prisma.ticketCategory.deleteMany({});
+  await prisma.event.deleteMany({});
+  await prisma.organization.deleteMany({});
+
+  const adminPasswordHash = await bcrypt.hash('Admin@123', 10);
+  await prisma.adminUser.upsert({
+    where: { email: 'admin@eventcraft.dev' },
+    update: { passwordHash: adminPasswordHash },
+    create: {
+      name: 'Platform Admin',
+      email: 'admin@eventcraft.dev',
+      passwordHash: adminPasswordHash,
+    },
+  });
+
+  // Account 1: 4 events
+  await seedOrgWithEvents({
+    name: 'CraftLabs Tech Community',
+    email: 'org@craftlabs.in',
+    phone: '+91 98450 12345',
+    passwordHash: await bcrypt.hash('CraftLabs@123', 10),
+    description: 'Bengaluru developer collective hosting AI, cloud, and product engineering summits.',
+    eventsData: [
+      {
+        slug: 'buildwithai-summit-2027',
+        name: 'BuildWithAI Summit 2027 — Bengaluru',
+        description: 'Full-day practitioner summit on production AI engineering and LLM systems.',
+        category: 'Technology',
+        date: new Date('2027-02-20T09:30:00.000Z'),
+        venue: 'NIMHANS Convention Centre, Bengaluru',
+        mode: 'OFFLINE',
+        status: 'PUBLISHED',
+      },
+      {
+        slug: 'craftlabs-nextjs-workshop-2027',
+        name: 'Next.js Full-Stack Workshop',
+        description: 'Hands-on weekend workshop building scalable full-stack web applications.',
+        category: 'Workshop',
+        date: new Date('2027-03-14T10:00:00.000Z'),
+        venue: 'https://meet.google.com/craftlabs-nextjs',
+        mode: 'ONLINE',
+        status: 'PUBLISHED',
+      },
+      {
+        slug: 'craftlabs-cloud-meetup-2027',
+        name: 'Cloud Native & Postgres Meetup',
+        description: 'Evening lightning talks on PostgreSQL tuning and Kubernetes.',
+        category: 'Meetup',
+        date: new Date('2027-04-05T18:00:00.000Z'),
+        venue: '91springboard, Koramangala, Bengaluru',
+        mode: 'OFFLINE',
+        status: 'DRAFT',
+      },
+      {
+        slug: 'craftlabs-winter-hack-2026',
+        name: 'CraftLabs Winter Hack 2026',
+        description: '24-hour community hackathon for students and early-career engineers.',
+        category: 'Hackathon',
+        date: new Date('2026-11-15T09:00:00.000Z'),
+        venue: 'Indiranagar Tech Hub, Bengaluru',
+        mode: 'OFFLINE',
+        status: 'CLOSED',
+        regEndDate: new Date('2026-11-10T23:59:59.000Z'),
+      },
+    ],
+  });
+
+  // Account 2: 5 events
+  await seedOrgWithEvents({
+    name: 'BuildSpace Campus Network',
+    email: 'team@buildspace.in',
+    phone: '+91 98110 54321',
+    passwordHash: await bcrypt.hash('BuildSpace@123', 10),
+    description: 'Pan-India student builder community running hackathons, bootcamps, and demo days.',
+    eventsData: [
+      {
+        slug: 'buildspace-demoday-2027',
+        name: 'BuildSpace Student Demo Day 2027',
+        description: 'Watch 20+ student teams pitch their live weekend software products.',
+        category: 'Demo Day',
+        date: new Date('2027-02-28T14:00:00.000Z'),
+        venue: 'IIT Madras Research Park, Chennai',
+        mode: 'OFFLINE',
+        status: 'PUBLISHED',
+      },
+      {
+        slug: 'buildspace-open-source-101',
+        name: 'Open Source 101 Bootcamp',
+        description: 'Learn Git workflows, PR reviews, and your first open-source contribution.',
+        category: 'Workshop',
+        date: new Date('2027-03-08T11:00:00.000Z'),
+        venue: 'https://zoom.us/j/buildspace-oss',
+        mode: 'ONLINE',
+        status: 'PUBLISHED',
+      },
+      {
+        slug: 'buildspace-design-sprint',
+        name: 'UI/UX Product Design Sprint',
+        description: 'Practical Figma-to-code design system session for college builders.',
+        category: 'Design',
+        date: new Date('2027-03-25T10:00:00.000Z'),
+        venue: 'T-Hub, Hyderabad',
+        mode: 'OFFLINE',
+        status: 'PUBLISHED',
+      },
+      {
+        slug: 'buildspace-dsa-marathon',
+        name: 'Weekend DSA & Systems Prep',
+        description: 'Peer-led problem solving and backend interview prep session.',
+        category: 'Career',
+        date: new Date('2027-04-12T16:00:00.000Z'),
+        venue: 'https://meet.google.com/buildspace-dsa',
+        mode: 'ONLINE',
+        status: 'DRAFT',
+      },
+      {
+        slug: 'buildspace-freshers-kickoff-2026',
+        name: 'Freshers Tech Kickoff 2026',
+        description: 'Orientation and project showcase for incoming engineering students.',
+        category: 'Community',
+        date: new Date('2026-10-20T10:00:00.000Z'),
+        venue: 'RVCE Auditorium, Bengaluru',
+        mode: 'OFFLINE',
+        status: 'CLOSED',
+        regEndDate: new Date('2026-10-18T23:59:59.000Z'),
+      },
+    ],
+  });
+
+  // Account 3: 7 events
+  await seedOrgWithEvents({
+    name: 'IndieHackers India',
+    email: 'events@indiehackers.in',
+    phone: '+91 97654 32109',
+    passwordHash: await bcrypt.hash('IndieHackers@123', 10),
+    description: 'Bootstrapped founders, makers, and indie product builders across India.',
+    eventsData: [
+      {
+        slug: 'indie-founders-meetup-mumbai',
+        name: 'Indie Founders Meetup — Mumbai',
+        description: 'Casual founder roundtable on distribution, pricing, and shipping fast.',
+        category: 'Founders',
+        date: new Date('2027-02-12T17:30:00.000Z'),
+        venue: 'WeWork BKC, Mumbai',
+        mode: 'OFFLINE',
+        status: 'PUBLISHED',
+      },
+      {
+        slug: 'indie-saas-playbook-2027',
+        name: 'Micro-SaaS Launch Playbook',
+        description: 'Zero-to-first-100-users breakdown by bootstrapped SaaS makers.',
+        category: 'SaaS',
+        date: new Date('2027-02-25T19:00:00.000Z'),
+        venue: 'https://meet.google.com/indie-saas',
+        mode: 'ONLINE',
+        status: 'PUBLISHED',
+      },
+      {
+        slug: 'indie-devtools-show',
+        name: 'DevTools Makers Showcase',
+        description: 'Live demos of developer tools, CLIs, and APIs built in India.',
+        category: 'Technology',
+        date: new Date('2027-03-19T18:00:00.000Z'),
+        venue: 'The Guild, Pune',
+        mode: 'OFFLINE',
+        status: 'PUBLISHED',
+      },
+      {
+        slug: 'indie-growth-office-hours',
+        name: 'SEO & Product Growth Office Hours',
+        description: 'Interactive teardown of landing pages and onboarding funnels.',
+        category: 'Marketing',
+        date: new Date('2027-04-02T18:30:00.000Z'),
+        venue: 'https://zoom.us/j/indie-growth',
+        mode: 'ONLINE',
+        status: 'PUBLISHED',
+      },
+      {
+        slug: 'indie-delhi-coffee-chat',
+        name: 'Delhi NCR Maker Coffee Chat',
+        description: 'Morning coffee & product feedback session for NCR builders.',
+        category: 'Meetup',
+        date: new Date('2027-04-18T10:00:00.000Z'),
+        venue: 'CyberHub, Gurugram',
+        mode: 'OFFLINE',
+        status: 'PUBLISHED',
+      },
+      {
+        slug: 'indie-ai-wrappers-debate',
+        name: 'Building Sustainable AI Products',
+        description: 'Panel discussion on moats, UX, and unit economics for indie AI apps.',
+        category: 'AI',
+        date: new Date('2027-05-04T19:00:00.000Z'),
+        venue: 'https://meet.google.com/indie-ai',
+        mode: 'ONLINE',
+        status: 'DRAFT',
+      },
+      {
+        slug: 'indie-annual-retreat-2026',
+        name: 'Indie Makers Annual Meetup 2026',
+        description: 'Year-end retrospective and networking dinner.',
+        category: 'Community',
+        date: new Date('2026-11-28T18:00:00.000Z'),
+        venue: 'Goa Startup Hub, Panaji',
+        mode: 'OFFLINE',
+        status: 'CLOSED',
+        regEndDate: new Date('2026-11-25T23:59:59.000Z'),
+      },
+    ],
+  });
+
+  console.log('Database reset & seeded: 1 Admin, 3 Organizations (4 + 5 + 7 = 16 events), and sample Guest/Student/Member registrations.');
 }
 
 main()
