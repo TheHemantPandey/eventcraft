@@ -165,7 +165,23 @@ async function seedOrgWithEvents({
     { name: 'Vikram Joshi', email: 'vikram.j@example.in', phone: '+91 99001 33445', org: 'Razorpay', tierIdx: 2 },
     { name: 'Priya Menon', email: 'priya.m@example.in', phone: '+91 98860 44556', org: 'PES University', tierIdx: 1 },
     { name: 'Aditya Kulkarni', email: 'aditya.k@example.in', phone: '+91 96112 55667', org: 'Postman', tierIdx: 0 },
+    { name: 'Sneha Reddy', email: 'sneha.r@example.in', phone: '+91 98490 66778', org: 'IIIT Hyderabad', tierIdx: 1 },
+    { name: 'Karan Malhotra', email: 'karan.m@example.in', phone: '+91 98111 77889', org: 'Zerodha', tierIdx: 2 },
+    { name: 'Divya Iyer', email: 'divya.i@example.in', phone: '+91 97900 88990', org: 'IIT Madras', tierIdx: 1 },
+    { name: 'Arjun Verma', email: 'arjun.v@example.in', phone: '+91 99100 99001', org: 'Swiggy', tierIdx: 0 },
+    { name: 'Neha Kapoor', email: 'neha.k@example.in', phone: '+91 98220 10112', org: 'CRED', tierIdx: 2 },
+    { name: 'Siddharth Rao', email: 'siddharth.r@example.in', phone: '+91 97310 21223', org: 'BMSCE', tierIdx: 1 },
+    { name: 'Anjali Sharma', email: 'anjali.s@example.in', phone: '+91 98765 32334', org: 'Freshworks', tierIdx: 0 },
+    { name: 'Rahul Bansal', email: 'rahul.b@example.in', phone: '+91 98180 43445', org: 'Meesho', tierIdx: 0 },
+    { name: 'Pooja Bhat', email: 'pooja.b@example.in', phone: '+91 96630 54556', org: 'NITK Surathkal', tierIdx: 1 },
+    { name: 'Nikhil Gowda', email: 'nikhil.g@example.in', phone: '+91 99450 65667', org: 'Groww', tierIdx: 2 },
+    { name: 'Tanvi Saxena', email: 'tanvi.s@example.in', phone: '+91 98330 76778', org: 'BrowserStack', tierIdx: 0 },
+    { name: 'Harshil Patel', email: 'harshil.p@example.in', phone: '+91 98250 87889', org: 'DAIICT', tierIdx: 1 },
+    { name: 'Ishita Bose', email: 'ishita.b@example.in', phone: '+91 98300 98990', org: 'Atlassian', tierIdx: 2 },
   ];
+
+  // Spread registrations across the past 10 days with varied daily counts for realistic trend charts
+  const daysAgoPattern = [9, 8, 7, 7, 6, 5, 5, 5, 4, 3, 3, 2, 2, 2, 2, 1, 1, 0];
 
   for (let i = 0; i < eventsData.length; i++) {
     const ev = eventsData[i];
@@ -210,29 +226,31 @@ async function seedOrgWithEvents({
     });
 
     if (createdEvent.status === 'PUBLISHED') {
-      const regCount = (i % 3) + 2; // 2 to 4 sample registrations per published event
+      const regCount = 14 + (i % 5); // 14 to 18 registrations per published event
+      const regsToCreate = [];
       for (let r = 0; r < regCount; r++) {
         const person = sampleAttendees[(i + r) % sampleAttendees.length];
         const tier = createdEvent.ticketCategories[person.tierIdx % createdEvent.ticketCategories.length];
-        const uniqueSuffix = `${org.id.slice(-3).toUpperCase()}${i}${r}`;
-        await prisma.registration.create({
-          data: {
-            registrationCode: `EC-27-${uniqueSuffix}`,
-            eventId: createdEvent.id,
-            ticketCategoryId: tier.id,
-            participantName: person.name,
-            participantEmail: `${ev.slug.slice(0, 8)}.${r}.${person.email}`,
-            participantPhone: person.phone,
-            responses: {
-              full_name: person.name,
-              email: `${ev.slug.slice(0, 8)}.${r}.${person.email}`,
-              phone: person.phone,
-              organization_or_college: person.org,
-            },
-            createdAt: new Date(Date.now() - r * 24 * 60 * 60 * 1000),
+        const uniqueSuffix = `${org.id.slice(-3).toUpperCase()}${i}${String(r).padStart(2, '0')}`;
+        const participantEmail = `${ev.slug.slice(0, 8)}.${r}.${person.email}`;
+        const daysAgo = daysAgoPattern[r % daysAgoPattern.length];
+        regsToCreate.push({
+          registrationCode: `EC-27-${uniqueSuffix}`,
+          eventId: createdEvent.id,
+          ticketCategoryId: tier.id,
+          participantName: person.name,
+          participantEmail,
+          participantPhone: person.phone,
+          responses: {
+            full_name: person.name,
+            email: participantEmail,
+            phone: person.phone,
+            organization_or_college: person.org,
           },
+          createdAt: new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000 - r * 15 * 60 * 1000),
         });
       }
+      await prisma.registration.createMany({ data: regsToCreate });
     }
   }
 
