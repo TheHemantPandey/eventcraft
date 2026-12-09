@@ -23,11 +23,17 @@ export default function LoginPage() {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(orgLoginSchema),
     defaultValues: { email: '', password: '' },
   });
+
+  function fillDemoCredentials() {
+    setValue('email', 'org@craftlabs.in', { shouldValidate: true });
+    setValue('password', 'CraftLabs@123', { shouldValidate: true });
+  }
 
   async function onSubmit(values) {
     setServerError('');
@@ -122,6 +128,16 @@ export default function LoginPage() {
                 ) : (
                   'Sign In'
                 )}
+              </Button>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={fillDemoCredentials}
+                className="w-full text-xs text-slate-600 border-slate-200 hover:bg-slate-50"
+              >
+                Fill Demo Organization Credentials
               </Button>
             </form>
 

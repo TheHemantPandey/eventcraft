@@ -22,11 +22,17 @@ export default function AdminLoginPage() {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(adminLoginSchema),
     defaultValues: { email: '', password: '' },
   });
+
+  function fillDemoCredentials() {
+    setValue('email', 'admin@eventcraft.dev', { shouldValidate: true });
+    setValue('password', 'Admin@123', { shouldValidate: true });
+  }
 
   async function onSubmit(values) {
     setServerError('');
@@ -121,6 +127,16 @@ export default function AdminLoginPage() {
                 ) : (
                   'Sign In to Admin Console'
                 )}
+              </Button>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={fillDemoCredentials}
+                className="w-full text-xs text-slate-600 border-slate-200 hover:bg-slate-50"
+              >
+                Fill Demo Admin Credentials
               </Button>
             </form>
           </CardContent>
