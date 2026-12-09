@@ -351,7 +351,7 @@ export default function EventManagePage({ params }) {
 
         <CardContent className="space-y-4">
           {/* Search & Filters */}
-          <div className="grid gap-3 sm:grid-cols-4">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <div className="relative sm:col-span-2">
               <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
               <Input
@@ -382,8 +382,36 @@ export default function EventManagePage({ params }) {
               value={filters.dateFrom}
               onChange={(e) => setFilters((p) => ({ ...p, dateFrom: e.target.value }))}
               aria-label="Filter from date"
+              title="From date"
+            />
+
+            <Input
+              type="date"
+              value={filters.dateTo}
+              onChange={(e) => setFilters((p) => ({ ...p, dateTo: e.target.value }))}
+              aria-label="Filter to date"
+              title="To date"
             />
           </div>
+
+          {filters.search ||
+          filters.ticketCategoryId !== 'ALL' ||
+          filters.dateFrom ||
+          filters.dateTo ? (
+            <div className="flex justify-end">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() =>
+                  setFilters({ search: '', ticketCategoryId: 'ALL', dateFrom: '', dateTo: '' })
+                }
+                className="text-xs text-slate-600 hover:text-slate-900"
+              >
+                Clear Filters
+              </Button>
+            </div>
+          ) : null}
 
           {participants.length === 0 ? (
             <div className="py-12 text-center">

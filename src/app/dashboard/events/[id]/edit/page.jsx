@@ -64,6 +64,7 @@ export default function EditEventStudioPage({ params }) {
           endTime: ev.endTime,
           mode: ev.mode,
           venue: ev.venue,
+          organizerDetails: ev.organizerDetails || '',
           contactEmail: ev.contactEmail,
           contactPhone: ev.contactPhone || '',
           bannerUrl: ev.bannerUrl || '',
@@ -497,6 +498,33 @@ export default function EditEventStudioPage({ params }) {
               <Input
                 value={details.venue || ''}
                 onChange={(e) => setDetails((p) => ({ ...p, venue: e.target.value }))}
+              />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1">
+                <Label>Contact Email</Label>
+                <Input
+                  type="email"
+                  value={details.contactEmail || ''}
+                  onChange={(e) => setDetails((p) => ({ ...p, contactEmail: e.target.value }))}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label>Contact Phone</Label>
+                <Input
+                  value={details.contactPhone || ''}
+                  onChange={(e) => setDetails((p) => ({ ...p, contactPhone: e.target.value }))}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <Label>Organizer Details</Label>
+              <Input
+                value={details.organizerDetails || ''}
+                onChange={(e) => setDetails((p) => ({ ...p, organizerDetails: e.target.value }))}
+                placeholder="Hosted by..."
               />
             </div>
 

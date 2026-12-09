@@ -42,10 +42,33 @@ const FONTS = [
   'JetBrains Mono, monospace',
 ];
 
+const SECTION_TEMPLATES = [
+  { type: 'about', label: 'About the Event', defaultData: (ev) => ({ content: ev?.description || '' }) },
+  { type: 'schedule', label: 'Event Schedule', defaultData: () => ({ items: [] }) },
+  { type: 'speakers', label: 'Speakers / Guests', defaultData: () => ({ items: [] }) },
+  { type: 'sponsors', label: 'Sponsors', defaultData: () => ({ items: [] }) },
+  {
+    type: 'venue',
+    label: 'Venue Details',
+    defaultData: (ev) => ({ address: ev?.venue || '', notes: '' }),
+  },
+  { type: 'faqs', label: 'FAQs', defaultData: () => ({ items: [] }) },
+  {
+    type: 'contact',
+    label: 'Contact Information',
+    defaultData: (ev) => ({
+      email: ev?.contactEmail || '',
+      phone: ev?.contactPhone || '',
+      notes: '',
+    }),
+  },
+];
+
 export function LandingBuilder({ event, value, onChange, onSave, saving }) {
   const [viewport, setViewport] = useState('desktop');
   const [fullPreview, setFullPreview] = useState(false);
   const [newHighlight, setNewHighlight] = useState('');
+  const [newSectionType, setNewSectionType] = useState('about');
   const [expandedSec, setExpandedSec] = useState(value?.sections?.[0]?.id || 'sec-about');
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
@@ -112,6 +135,29 @@ export function LandingBuilder({ event, value, onChange, onSave, saving }) {
         s.id === id ? { ...s, data: { ...(s.data || {}), ...dataPatch } } : s
       ),
     });
+  }
+
+  function addSection(type) {
+    const tpl = SECTION_TEMPLATES.find((t) => t.type === type);
+    if (!tpl) return;
+    const id = `sec-${type}-${Date.now().toString(36)}`;
+    const nextSec = {
+      id,
+      type: tpl.type,
+      title: tpl.label,
+      enabled: true,
+      data: tpl.defaultData(event),
+    };
+    onChange({ ...config, sections: [...sections, nextSec] });
+    setExpandedSec(id);
+  }
+
+  function removeSection(id) {
+    onChange({
+      ...config,
+      sections: sections.filter((s) => s.id !== id),
+    });
+    if (expandedSec === id) setExpandedSec('');
   }
 
   const previewRegistrationPlaceholder = (
@@ -303,12 +349,38 @@ export function LandingBuilder({ event, value, onChange, onSave, saving }) {
                       setExpandedSec(expandedSec === sec.id ? '' : sec.id)
                     }
                     onMove={moveSection}
+                    onRemove={() => removeSection(sec.id)}
                     onUpdate={(patch) => updateSection(sec.id, patch)}
                     onUpdateData={(patch) => updateSectionData(sec.id, patch)}
                   />
                 ))}
               </SortableContext>
             </DndContext>
+
+            <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
+              <select
+                value={newSectionType}
+                onChange={(e) => setNewSectionType(e.target.value)}
+                aria-label="Section type to add"
+                className="flex h-9 flex-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-900"
+              >
+                {SECTION_TEMPLATES.map((tpl) => (
+                  <option key={tpl.type} value={tpl.type}>
+                    {tpl.label}
+                  </option>
+                ))}
+              </select>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => addSection(newSectionType)}
+                className="gap-1 shrink-0"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add Section
+              </Button>
+            </div>
           </CardContent>
         </Card>
 
@@ -562,6 +634,7 @@ function SortableSectionCard({
   isOpen,
   onToggleOpen,
   onMove,
+  onRemove,
   onUpdate,
   onUpdateData,
 }) {
@@ -624,8 +697,19 @@ function SortableSectionCard({
             className="h-7 w-7"
             disabled={index === total - 1}
             onClick={() => onMove(index, 1)}
+            aria-label="Move section down"
           >
             <ArrowDown className="h-3.5 w-3.5" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7 text-red-600 hover:bg-red-50"
+            onClick={onRemove}
+            aria-label="Remove section"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
           </Button>
         </div>
       </div>

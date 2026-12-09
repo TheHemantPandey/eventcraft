@@ -19,6 +19,13 @@ export function TemplateEditorial({ event, config, registrationSlot }) {
       <header className="border-b border-slate-200 bg-[#FAFAF9]">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
           <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-600">
+            {event.logoUrl ? (
+              <img
+                src={event.logoUrl}
+                alt={event.name}
+                className="h-8 w-8 rounded-lg border border-slate-200 bg-white object-cover"
+              />
+            ) : null}
             <span
               className="rounded-md px-2.5 py-0.5 text-white"
               style={{ backgroundColor: accentColor }}
@@ -110,6 +117,21 @@ export function TemplateEditorial({ event, config, registrationSlot }) {
                     />
                   ))}
                 </div>
+              </div>
+            ) : null}
+
+            {event.promoVideoUrl ? (
+              <div className="pt-8 space-y-2">
+                <h2 className="text-xl font-bold text-slate-900">Promotional Video</h2>
+                <a
+                  href={event.promoVideoUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium hover:bg-slate-50"
+                  style={{ color: accentColor }}
+                >
+                  Watch Event Promo Video ↗
+                </a>
               </div>
             ) : null}
           </div>
