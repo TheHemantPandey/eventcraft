@@ -178,6 +178,7 @@ async function seedOrgWithEvents({
         organizerDetails: name,
         contactEmail: email,
         contactPhone: phone,
+        bannerUrl: ev.bannerUrl || null,
         status: ev.status || 'PUBLISHED',
         maxRegistrations: 200,
         regStartDate: new Date('2026-01-01T00:00:00.000Z'),
@@ -266,6 +267,7 @@ async function main() {
         date: new Date('2027-02-20T09:30:00.000Z'),
         venue: 'NIMHANS Convention Centre, Bengaluru',
         mode: 'OFFLINE',
+        bannerUrl: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=80',
         status: 'PUBLISHED',
       },
       {
@@ -276,6 +278,7 @@ async function main() {
         date: new Date('2027-03-14T10:00:00.000Z'),
         venue: 'https://meet.google.com/craftlabs-nextjs',
         mode: 'ONLINE',
+        bannerUrl: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1200&q=80',
         status: 'PUBLISHED',
       },
       {
@@ -318,6 +321,7 @@ async function main() {
         date: new Date('2027-02-28T14:00:00.000Z'),
         venue: 'IIT Madras Research Park, Chennai',
         mode: 'OFFLINE',
+        bannerUrl: 'https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=1200&q=80',
         status: 'PUBLISHED',
       },
       {
@@ -338,6 +342,7 @@ async function main() {
         date: new Date('2027-03-25T10:00:00.000Z'),
         venue: 'T-Hub, Hyderabad',
         mode: 'OFFLINE',
+        bannerUrl: 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=1200&q=80',
         status: 'PUBLISHED',
       },
       {
@@ -380,6 +385,7 @@ async function main() {
         date: new Date('2027-02-12T17:30:00.000Z'),
         venue: 'WeWork BKC, Mumbai',
         mode: 'OFFLINE',
+        bannerUrl: 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80',
         status: 'PUBLISHED',
       },
       {
