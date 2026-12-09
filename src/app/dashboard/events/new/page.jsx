@@ -152,7 +152,7 @@ export default function NewEventPage() {
         setError(data.error || 'Could not create event.');
         return;
       }
-      router.push('/dashboard');
+      router.push(`/dashboard/events/${data.event.id}/edit`);
       router.refresh();
     } catch {
       setError('Network error. Please try again.');
