@@ -9,9 +9,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
+import { useToast } from '@/components/ui/toast';
 
 export function PublicRegForm({ event, categories, overallRemaining, accentColor = '#EA580C' }) {
   const router = useRouter();
+  const { toast } = useToast();
   const fields = Array.isArray(event.formSchema) ? event.formSchema : [];
 
   const firstAvailable = categories.find((c) => c.remaining > 0);
@@ -75,7 +77,9 @@ export function PublicRegForm({ event, categories, overallRemaining, accentColor
     setFieldErrors({});
 
     if (!selectedTier) {
-      setServerError('Please select a ticket category.');
+      const msg = 'Please select a ticket category.';
+      setServerError(msg);
+      toast({ title: 'Ticket required', description: msg, variant: 'error' });
       return;
     }
 
@@ -89,6 +93,9 @@ export function PublicRegForm({ event, categories, overallRemaining, accentColor
         }
       }
       setFieldErrors(nextErrors);
+      const firstMsg = parsed.error.issues[0]?.message || 'Please check highlighted fields.';
+      setServerError(firstMsg);
+      toast({ title: 'Check your details', description: firstMsg, variant: 'error' });
       return;
     }
 
@@ -104,12 +111,17 @@ export function PublicRegForm({ event, categories, overallRemaining, accentColor
       });
       const json = await res.json();
       if (!res.ok) {
-        setServerError(json.error || 'Could not complete registration.');
+        const errMsg = json.error || 'Could not complete registration.';
+        setServerError(errMsg);
+        toast({ title: 'Registration error', description: errMsg, variant: 'error' });
         return;
       }
+      toast({ title: 'Registration confirmed!', description: `ID: ${json.registrationCode}`, variant: 'success' });
       router.push(`/event/${event.slug}/confirmation/${json.registrationCode}`);
     } catch {
-      setServerError('Network error. Please try again.');
+      const netMsg = 'Network error. Please try again.';
+      setServerError(netMsg);
+      toast({ title: 'Network error', description: netMsg, variant: 'error' });
     } finally {
       setSubmitting(false);
     }

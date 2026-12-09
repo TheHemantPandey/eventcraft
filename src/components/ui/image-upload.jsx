@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 export function ImageUploadField({
   value,
   onChange,
+  onUploadingChange,
   folder = 'eventcraft/uploads',
   label = 'Upload image',
   accept = 'image/jpeg,image/png,image/webp,image/gif',
@@ -20,6 +21,7 @@ export function ImageUploadField({
 
     setError('');
     setUploading(true);
+    onUploadingChange?.(true);
     try {
       const formData = new FormData();
       formData.append('file', file);
@@ -38,6 +40,7 @@ export function ImageUploadField({
       setError(err.message || 'Could not upload file');
     } finally {
       setUploading(false);
+      onUploadingChange?.(false);
       e.target.value = '';
     }
   }

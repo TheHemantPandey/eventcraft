@@ -3,13 +3,16 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard, PlusCircle, LogOut, Menu, X } from 'lucide-react';
+import { LayoutDashboard, PlusCircle, Settings, LogOut, Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { SiteFooter } from '@/components/layout/SiteFooter';
+import { useToast } from '@/components/ui/toast';
 import { cn } from '@/lib/utils';
 
 export function DashboardShell({ organization, children }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { toast } = useToast();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -17,8 +20,11 @@ export function DashboardShell({ organization, children }) {
     setLoggingOut(true);
     try {
       await fetch('/api/auth/logout', { method: 'POST' });
+      toast({ title: 'Signed out', description: 'You have been logged out safely.', variant: 'success' });
       router.push('/login');
       router.refresh();
+    } catch {
+      toast({ title: 'Logout failed', description: 'Please try again.', variant: 'error' });
     } finally {
       setLoggingOut(false);
     }
@@ -27,11 +33,12 @@ export function DashboardShell({ organization, children }) {
   const navItems = [
     { href: '/dashboard', label: 'Overview', icon: LayoutDashboard, exact: true },
     { href: '/dashboard/events/new', label: 'Create Event', icon: PlusCircle },
+    { href: '/dashboard/settings', label: 'Account', icon: Settings },
   ];
 
   return (
-    <div className="min-h-screen bg-[#FAFAF9] text-slate-900">
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
+    <div className="min-h-screen bg-[#FAFAF9] text-slate-900 flex flex-col">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-6">
             <Link href="/dashboard" className="flex items-center gap-2.5">
@@ -70,7 +77,10 @@ export function DashboardShell({ organization, children }) {
 
           <div className="hidden md:flex items-center gap-3">
             {organization ? (
-              <div className="flex items-center gap-2.5 rounded-full border border-slate-200 bg-slate-50 py-1 pl-1.5 pr-3">
+              <Link
+                href="/dashboard/settings"
+                className="flex items-center gap-2.5 rounded-full border border-slate-200 bg-slate-50 py-1 pl-1.5 pr-3 hover:border-slate-300 transition-colors"
+              >
                 {organization.logoUrl ? (
                   <img
                     src={organization.logoUrl}
@@ -85,7 +95,7 @@ export function DashboardShell({ organization, children }) {
                 <span className="text-xs font-medium text-slate-700 max-w-[160px] truncate">
                   {organization.name}
                 </span>
-              </div>
+              </Link>
             ) : null}
 
             <Button
@@ -111,7 +121,7 @@ export function DashboardShell({ organization, children }) {
         </div>
 
         {mobileOpen ? (
-          <div className="border-t border-slate-200 bg-white px-4 py-3 md:hidden space-y-2">
+          <div className="border-t border-slate-200 bg-white px-4 py-3 md:hidden space-y-1.5">
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -138,7 +148,8 @@ export function DashboardShell({ organization, children }) {
         ) : null}
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">{children}</main>
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">{children}</main>
+      <SiteFooter compact />
     </div>
   );
 }

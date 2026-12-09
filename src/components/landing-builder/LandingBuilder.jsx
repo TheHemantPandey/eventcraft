@@ -357,10 +357,10 @@ export function LandingBuilder({ event, value, onChange, onSave, saving }) {
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-slate-100 p-3 overflow-auto max-h-[780px]">
+        <div className="rounded-xl border border-slate-200 bg-slate-100 p-2 sm:p-3 overflow-y-auto overflow-x-hidden max-h-[780px]">
           <div
-            className={`mx-auto overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition-all ${
-              viewport === 'mobile' ? 'max-w-[390px]' : 'w-full'
+            className={`mx-auto overflow-x-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition-all ${
+              viewport === 'mobile' ? 'w-full max-w-[390px]' : 'w-full'
             }`}
           >
             <LandingPageView
@@ -374,22 +374,50 @@ export function LandingBuilder({ event, value, onChange, onSave, saving }) {
 
       {/* Fullscreen Preview Modal */}
       {fullPreview ? (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 p-4 sm:p-8">
-          <div className="mx-auto max-w-6xl overflow-hidden rounded-xl bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 p-3 sm:p-6">
+          <div
+            className={`mx-auto overflow-hidden rounded-xl bg-white shadow-xl transition-all ${
+              viewport === 'mobile' ? 'w-full max-w-[390px]' : 'w-full max-w-6xl'
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3">
               <span className="text-sm font-semibold text-slate-900">
-                Full-Screen Draft Preview
+                Full-Screen Preview ({viewport === 'mobile' ? 'Mobile' : 'Desktop'})
               </span>
-              <Button variant="ghost" size="sm" onClick={() => setFullPreview(false)}>
-                <X className="h-4 w-4" />
-                Close
-              </Button>
+              <div className="flex items-center gap-1.5">
+                <Button
+                  type="button"
+                  variant={viewport === 'desktop' ? 'secondary' : 'ghost'}
+                  size="sm"
+                  onClick={() => setViewport('desktop')}
+                  className="gap-1"
+                >
+                  <Monitor className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Desktop</span>
+                </Button>
+                <Button
+                  type="button"
+                  variant={viewport === 'mobile' ? 'secondary' : 'ghost'}
+                  size="sm"
+                  onClick={() => setViewport('mobile')}
+                  className="gap-1"
+                >
+                  <Smartphone className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Mobile</span>
+                </Button>
+                <Button variant="ghost" size="sm" onClick={() => setFullPreview(false)}>
+                  <X className="h-4 w-4" />
+                  Close
+                </Button>
+              </div>
             </div>
-            <LandingPageView
-              event={event}
-              landingConfig={config}
-              registrationSlot={previewRegistrationPlaceholder}
-            />
+            <div className="overflow-x-hidden">
+              <LandingPageView
+                event={event}
+                landingConfig={config}
+                registrationSlot={previewRegistrationPlaceholder}
+              />
+            </div>
           </div>
         </div>
       ) : null}

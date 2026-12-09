@@ -13,7 +13,7 @@ export function TemplateEditorial({ event, config, registrationSlot }) {
 
   return (
     <div
-      className="min-h-screen bg-white text-slate-900"
+      className="min-h-screen w-full overflow-x-hidden bg-white text-slate-900 break-words"
       style={{ fontFamily: theme.fontFamily || 'inherit' }}
     >
       <header className="border-b border-slate-200 bg-[#FAFAF9]">

@@ -9,11 +9,14 @@ import { ShieldCheck, Loader2, ArrowLeft } from 'lucide-react';
 import { adminLoginSchema } from '@/validations/auth.schema';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { useToast } from '@/components/ui/toast';
 
 export default function AdminLoginPage() {
   const router = useRouter();
+  const { toast } = useToast();
   const [serverError, setServerError] = useState('');
 
   const {
@@ -35,14 +38,23 @@ export default function AdminLoginPage() {
       });
       const json = await res.json();
       if (!res.ok) {
-        setServerError(json.error || 'Invalid credentials');
+        const msg = json.error || 'Invalid credentials';
+        setServerError(msg);
+        toast({ title: 'Admin login failed', description: msg, variant: 'error' });
         return;
       }
+      toast({ title: 'Signed in as Admin', variant: 'success' });
       router.push('/admin');
       router.refresh();
     } catch {
       setServerError('Network error. Please try again.');
+      toast({ title: 'Network error', description: 'Please try again.', variant: 'error' });
     }
+  }
+
+  function onInvalid(formErrors) {
+    const first = Object.values(formErrors)[0]?.message || 'Please fill in all required fields.';
+    toast({ title: 'Missing or invalid field', description: first, variant: 'error' });
   }
 
   return (
@@ -68,7 +80,7 @@ export default function AdminLoginPage() {
           </CardHeader>
 
           <CardContent>
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+            <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="space-y-4">
               {serverError ? (
                 <div className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
                   {serverError}
@@ -90,9 +102,8 @@ export default function AdminLoginPage() {
 
               <div className="space-y-1.5">
                 <Label htmlFor="password">Password</Label>
-                <Input
+                <PasswordInput
                   id="password"
-                  type="password"
                   placeholder="••••••••"
                   {...register('password')}
                 />

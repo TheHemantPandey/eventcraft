@@ -19,14 +19,17 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ImageUploadField } from '@/components/ui/image-upload';
+import { useToast } from '@/components/ui/toast';
 import { LandingBuilder } from '@/components/landing-builder/LandingBuilder';
 import { FormBuilder } from '@/components/form-builder/FormBuilder';
 
 export default function EditEventStudioPage({ params }) {
   const { id } = use(params);
+  const { toast } = useToast();
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [activeUploads, setActiveUploads] = useState(0);
   const [tab, setTab] = useState('landing');
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
@@ -65,6 +68,7 @@ export default function EditEventStudioPage({ params }) {
           contactPhone: ev.contactPhone || '',
           bannerUrl: ev.bannerUrl || '',
           logoUrl: ev.logoUrl || '',
+          galleryImages: Array.isArray(ev.galleryImages) ? ev.galleryImages : [],
           promoVideoUrl: ev.promoVideoUrl || '',
         });
         setLandingConfig(ev.landingConfig || {});
@@ -101,8 +105,10 @@ export default function EditEventStudioPage({ params }) {
       if (!res.ok) throw new Error(json.error || 'Save failed');
       setEvent((prev) => ({ ...prev, ...json.event }));
       setNotice(successMsg);
+      toast({ title: successMsg, variant: 'success' });
     } catch (err) {
       setError(err.message);
+      toast({ title: 'Save failed', description: err.message, variant: 'error' });
     } finally {
       setSaving(false);
     }
@@ -123,8 +129,10 @@ export default function EditEventStudioPage({ params }) {
       setEvent(json.event);
       setTicketsState((p) => ({ ...p, ticketCategories: json.event.ticketCategories }));
       setNotice('Ticket categories and capacity saved.');
+      toast({ title: 'Tickets & capacity saved', variant: 'success' });
     } catch (err) {
       setError(err.message);
+      toast({ title: 'Could not update tickets', description: err.message, variant: 'error' });
     } finally {
       setSaving(false);
     }
@@ -498,6 +506,7 @@ export default function EditEventStudioPage({ params }) {
                 <ImageUploadField
                   value={details.bannerUrl || ''}
                   onChange={(url) => setDetails((p) => ({ ...p, bannerUrl: url }))}
+                  onUploadingChange={(b) => setActiveUploads((c) => Math.max(0, c + (b ? 1 : -1)))}
                   folder="eventcraft/banners"
                 />
               </div>
@@ -506,17 +515,74 @@ export default function EditEventStudioPage({ params }) {
                 <ImageUploadField
                   value={details.logoUrl || ''}
                   onChange={(url) => setDetails((p) => ({ ...p, logoUrl: url }))}
+                  onUploadingChange={(b) => setActiveUploads((c) => Math.max(0, c + (b ? 1 : -1)))}
                   folder="eventcraft/logos"
                 />
               </div>
             </div>
 
+            <div className="space-y-2">
+              <Label>Gallery Images (Max 5 — {(details.galleryImages || []).length}/5)</Label>
+              {(details.galleryImages || []).length > 0 ? (
+                <div className="flex flex-wrap gap-3">
+                  {details.galleryImages.map((img, i) => (
+                    <div key={i} className="relative">
+                      <img
+                        src={img}
+                        alt={`Gallery ${i + 1}`}
+                        className="h-20 w-24 rounded-lg border border-slate-200 object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setDetails((p) => ({
+                            ...p,
+                            galleryImages: (p.galleryImages || []).filter((_, idx) => idx !== i),
+                          }))
+                        }
+                        className="absolute -right-2 -top-2 rounded-full bg-red-600 p-1 text-white shadow-xs cursor-pointer"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+              {(details.galleryImages || []).length < 5 ? (
+                <ImageUploadField
+                  value=""
+                  onChange={(url) => {
+                    if (!url) return;
+                    setDetails((p) => ({
+                      ...p,
+                      galleryImages: [...(p.galleryImages || []), url].slice(0, 5),
+                    }));
+                  }}
+                  onUploadingChange={(b) => setActiveUploads((c) => Math.max(0, c + (b ? 1 : -1)))}
+                  folder="eventcraft/gallery"
+                  label={`Add gallery photo (${5 - (details.galleryImages || []).length} remaining)`}
+                />
+              ) : (
+                <p className="text-xs text-slate-500">Maximum 5 gallery images reached.</p>
+              )}
+            </div>
+
+            <div className="space-y-1">
+              <Label>Promotional Video URL (Optional)</Label>
+              <Input
+                type="url"
+                value={details.promoVideoUrl || ''}
+                onChange={(e) => setDetails((p) => ({ ...p, promoVideoUrl: e.target.value }))}
+                placeholder="https://www.youtube.com/watch?v=..."
+              />
+            </div>
+
             <Button
               type="button"
               onClick={() => patchEvent(details, 'Event details updated!')}
-              disabled={saving}
+              disabled={saving || activeUploads > 0}
             >
-              {saving ? 'Saving...' : 'Save Event Details'}
+              {activeUploads > 0 ? 'Uploading image...' : saving ? 'Saving...' : 'Save Event Details'}
             </Button>
           </CardContent>
         </Card>

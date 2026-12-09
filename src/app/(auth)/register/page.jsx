@@ -9,14 +9,18 @@ import { Loader2, ArrowLeft } from 'lucide-react';
 import { orgRegisterSchema } from '@/validations/auth.schema';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { ImageUploadField } from '@/components/ui/image-upload';
+import { useToast } from '@/components/ui/toast';
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { toast } = useToast();
   const [serverError, setServerError] = useState('');
+  const [uploadingLogo, setUploadingLogo] = useState(false);
 
   const {
     register,
@@ -39,6 +43,10 @@ export default function RegisterPage() {
   const logoUrl = watch('logoUrl');
 
   async function onSubmit(values) {
+    if (uploadingLogo) {
+      toast({ title: 'Upload in progress', description: 'Wait for your logo upload to finish.', variant: 'info' });
+      return;
+    }
     setServerError('');
     try {
       const res = await fetch('/api/auth/register', {
@@ -48,14 +56,23 @@ export default function RegisterPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setServerError(data.error || 'Could not register organization');
+        const msg = data.error || 'Could not register organization';
+        setServerError(msg);
+        toast({ title: 'Registration failed', description: msg, variant: 'error' });
         return;
       }
+      toast({ title: 'Account created!', description: 'Welcome to EventCraft.', variant: 'success' });
       router.push('/dashboard');
       router.refresh();
     } catch {
       setServerError('Network error. Please try again.');
+      toast({ title: 'Network error', description: 'Please try again.', variant: 'error' });
     }
+  }
+
+  function onInvalid(formErrors) {
+    const first = Object.values(formErrors)[0]?.message || 'Please fill in all required fields.';
+    toast({ title: 'Missing or invalid field', description: first, variant: 'error' });
   }
 
   return (
@@ -81,7 +98,7 @@ export default function RegisterPage() {
           </CardHeader>
 
           <CardContent>
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+            <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="space-y-4">
               {serverError ? (
                 <div className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
                   {serverError}
@@ -129,9 +146,8 @@ export default function RegisterPage() {
 
               <div className="space-y-1.5">
                 <Label htmlFor="password">Password *</Label>
-                <Input
+                <PasswordInput
                   id="password"
-                  type="password"
                   placeholder="Minimum 6 characters"
                   {...register('password')}
                 />
@@ -145,6 +161,7 @@ export default function RegisterPage() {
                 <ImageUploadField
                   value={logoUrl}
                   onChange={(url) => setValue('logoUrl', url, { shouldValidate: true })}
+                  onUploadingChange={setUploadingLogo}
                   folder="eventcraft/logos"
                   label="Upload organization logo (PNG, JPG, WEBP)"
                 />

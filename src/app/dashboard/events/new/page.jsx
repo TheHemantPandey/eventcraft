@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { ImageUploadField } from '@/components/ui/image-upload';
+import { useToast } from '@/components/ui/toast';
 import { slugify } from '@/lib/utils';
 
 const STEPS = [
@@ -20,8 +21,10 @@ const STEPS = [
 
 export default function NewEventPage() {
   const router = useRouter();
+  const { toast } = useToast();
   const [step, setStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
+  const [activeUploads, setActiveUploads] = useState(0);
   const [error, setError] = useState('');
 
   const [form, setForm] = useState({
@@ -88,10 +91,17 @@ export default function NewEventPage() {
 
   function addGalleryImage(url) {
     if (!url) return;
-    setForm((prev) => ({
-      ...prev,
-      galleryImages: [...prev.galleryImages, url],
-    }));
+    setForm((prev) => {
+      if (prev.galleryImages.length >= 5) {
+        toast({ title: 'Gallery limit reached', description: 'Maximum 5 gallery images allowed.', variant: 'error' });
+        return prev;
+      }
+      return { ...prev, galleryImages: [...prev.galleryImages, url] };
+    });
+  }
+
+  function handleUploadingChange(isUploading) {
+    setActiveUploads((c) => Math.max(0, c + (isUploading ? 1 : -1)));
   }
 
   function removeGalleryImage(idx) {
@@ -123,9 +133,14 @@ export default function NewEventPage() {
   }
 
   function handleNext() {
+    if (activeUploads > 0) {
+      toast({ title: 'Upload in progress', description: 'Please wait for your image upload to finish.', variant: 'info' });
+      return;
+    }
     const err = validateStep();
     if (err) {
       setError(err);
+      toast({ title: 'Missing or invalid field', description: err, variant: 'error' });
       return;
     }
     setStep((s) => Math.min(3, s + 1));
@@ -133,9 +148,14 @@ export default function NewEventPage() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (activeUploads > 0) {
+      toast({ title: 'Upload in progress', description: 'Please wait for image uploads to finish.', variant: 'info' });
+      return;
+    }
     const err = validateStep();
     if (err) {
       setError(err);
+      toast({ title: 'Missing or invalid field', description: err, variant: 'error' });
       return;
     }
 
@@ -150,12 +170,15 @@ export default function NewEventPage() {
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || 'Could not create event.');
+        toast({ title: 'Could not create event', description: data.error || 'Check your inputs.', variant: 'error' });
         return;
       }
+      toast({ title: 'Event created!', description: 'Customize your landing page and publish when ready.', variant: 'success' });
       router.push(`/dashboard/events/${data.event.id}/edit`);
       router.refresh();
     } catch {
       setError('Network error. Please try again.');
+      toast({ title: 'Network error', description: 'Please try again.', variant: 'error' });
     } finally {
       setSubmitting(false);
     }
@@ -371,6 +394,7 @@ export default function NewEventPage() {
                   <ImageUploadField
                     value={form.bannerUrl}
                     onChange={(url) => updateField('bannerUrl', url)}
+                    onUploadingChange={handleUploadingChange}
                     folder="eventcraft/banners"
                     label="Upload wide event banner"
                   />
@@ -381,13 +405,14 @@ export default function NewEventPage() {
                   <ImageUploadField
                     value={form.logoUrl}
                     onChange={(url) => updateField('logoUrl', url)}
+                    onUploadingChange={handleUploadingChange}
                     folder="eventcraft/logos"
                     label="Upload square event logo"
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Gallery Images (Optional)</Label>
+                  <Label>Gallery Images (Max 5 — {form.galleryImages.length}/5)</Label>
                   {form.galleryImages.length > 0 ? (
                     <div className="flex flex-wrap gap-3">
                       {form.galleryImages.map((img, i) => (
@@ -408,12 +433,17 @@ export default function NewEventPage() {
                       ))}
                     </div>
                   ) : null}
-                  <ImageUploadField
-                    value=""
-                    onChange={addGalleryImage}
-                    folder="eventcraft/gallery"
-                    label="Add gallery photo"
-                  />
+                  {form.galleryImages.length < 5 ? (
+                    <ImageUploadField
+                      value=""
+                      onChange={addGalleryImage}
+                      onUploadingChange={handleUploadingChange}
+                      folder="eventcraft/gallery"
+                      label={`Add gallery photo (${5 - form.galleryImages.length} remaining)`}
+                    />
+                  ) : (
+                    <p className="text-xs text-slate-500">Maximum 5 gallery images reached.</p>
+                  )}
                 </div>
 
                 <div className="space-y-1.5">
@@ -546,12 +576,21 @@ export default function NewEventPage() {
               </Button>
 
               {step < 3 ? (
-                <Button type="button" onClick={handleNext} className="gap-1.5">
-                  Next Step
-                  <ArrowRight className="h-4 w-4" />
+                <Button type="button" onClick={handleNext} disabled={activeUploads > 0} className="gap-1.5">
+                  {activeUploads > 0 ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Uploading...
+                    </>
+                  ) : (
+                    <>
+                      Next Step
+                      <ArrowRight className="h-4 w-4" />
+                    </>
+                  )}
                 </Button>
               ) : (
-                <Button type="submit" disabled={submitting} className="gap-1.5">
+                <Button type="submit" disabled={submitting || activeUploads > 0} className="gap-1.5">
                   {submitting ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight, CalendarDays, Layers, Ticket, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 
 export default function HomePage() {
   return (
@@ -115,19 +116,7 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t border-slate-200 bg-white py-5">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 text-xs text-slate-500 sm:flex-row sm:px-6">
-          <span>EventCraft Platform</span>
-          <div className="flex items-center gap-4">
-            <Link href="/login" className="hover:text-slate-900">
-              Organization Login
-            </Link>
-            <Link href="/admin/login" className="hover:text-slate-900">
-              Admin Console
-            </Link>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

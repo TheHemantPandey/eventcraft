@@ -18,7 +18,10 @@ export function buildRegistrationSchema(formSchema) {
         validator = z
           .string()
           .trim()
-          .regex(/^[+\d\s()-]{7,20}$/, `Enter a valid ${label.toLowerCase()}`);
+          .regex(
+            /^[+\d][\d\s()-]{8,19}$/,
+            `Enter a valid ${label.toLowerCase()} (at least 10 digits, e.g. +91 98765 43210)`
+          );
         break;
 
       case 'number': {

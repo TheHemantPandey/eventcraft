@@ -14,7 +14,7 @@ export function TemplateModern({ event, config, registrationSlot }) {
 
   return (
     <div
-      className="min-h-screen bg-[#FAFAF9] text-slate-900"
+      className="min-h-screen w-full overflow-x-hidden bg-[#FAFAF9] text-slate-900 break-words"
       style={{ fontFamily: theme.fontFamily || 'inherit' }}
     >
       {/* Hero */}
