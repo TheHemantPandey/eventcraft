@@ -3,7 +3,8 @@ import prisma from '@/lib/prisma';
 import { calculateSeatAvailability } from '@/services/registration.service';
 import { LandingPageView } from '@/components/public-event/LandingPageView';
 import { PublicRegForm } from '@/components/public-event/PublicRegForm';
-import { SiteFooter } from '@/components/layout/SiteFooter';
+import { PublicEventTopBar } from '@/components/public-event/PublicEventTopBar';
+import { PublicFooter } from '@/components/layout/PublicFooter';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,6 +37,7 @@ export default async function PublicEventPage({ params }) {
 
   return (
     <>
+      <PublicEventTopBar slug={event.slug} organization={event.organization} />
       <LandingPageView
         event={event}
         landingConfig={event.landingConfig}
@@ -48,7 +50,7 @@ export default async function PublicEventPage({ params }) {
           />
         }
       />
-      <SiteFooter compact />
+      <PublicFooter />
     </>
   );
 }

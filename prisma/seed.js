@@ -61,8 +61,14 @@ function buildLanding(name, description, venue, email, phone, templateId = 'mode
         id: 'sec-sponsors',
         type: 'sponsors',
         title: 'Sponsors',
-        enabled: false,
-        data: { items: [] },
+        enabled: true,
+        data: {
+          items: [
+            { name: 'CloudScale', tier: 'Platinum Partner', logoUrl: '' },
+            { name: 'DevPulse', tier: 'Gold Sponsor', logoUrl: '' },
+            { name: 'NeuralStack', tier: 'Community Partner', logoUrl: '' },
+          ],
+        },
       },
       {
         id: 'sec-venue',

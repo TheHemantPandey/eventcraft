@@ -27,19 +27,19 @@ export function PublicFooter() {
             </h3>
             <ul className="space-y-2 text-sm text-slate-400">
               <li>
-                <a href="#events" className="hover:text-white transition-colors">
+                <Link href="/#events" className="hover:text-white transition-colors">
                   Explore Events
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#how-it-works" className="hover:text-white transition-colors">
+                <Link href="/#how-it-works" className="hover:text-white transition-colors">
                   How It Works
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#features" className="hover:text-white transition-colors">
+                <Link href="/#features" className="hover:text-white transition-colors">
                   Features
-                </a>
+                </Link>
               </li>
             </ul>
           </div>

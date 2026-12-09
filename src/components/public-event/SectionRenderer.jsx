@@ -1,4 +1,14 @@
-import { Mail, Phone, MapPin, Clock, HelpCircle, Users, Award } from 'lucide-react';
+import { Mail, Phone, MapPin, Clock, HelpCircle, Award } from 'lucide-react';
+
+function getInitials(name) {
+  const parts = String(name || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length === 0) return 'SP';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
 
 export function SectionRenderer({ section, accentColor = '#EA580C' }) {
   if (!section || !section.enabled) return null;
@@ -61,15 +71,15 @@ export function SectionRenderer({ section, accentColor = '#EA580C' }) {
                 key={idx}
                 className="flex items-start gap-3.5 rounded-xl border border-slate-200 bg-white p-4"
               >
-                {sp.imageUrl ? (
+                {sp.imageUrl || sp.avatarUrl ? (
                   <img
-                    src={sp.imageUrl}
+                    src={sp.imageUrl || sp.avatarUrl}
                     alt={sp.name}
                     className="h-12 w-12 shrink-0 rounded-full border border-slate-200 object-cover"
                   />
                 ) : (
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500">
-                    <Users className="h-5 w-5" />
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-orange-200 bg-orange-50 font-heading text-sm font-bold text-[#EA580C]">
+                    {getInitials(sp.name)}
                   </div>
                 )}
                 <div className="min-w-0">
