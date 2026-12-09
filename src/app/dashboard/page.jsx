@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   Calendar,
+  Check,
+  Copy,
   MapPin,
   Plus,
   Users,
@@ -15,6 +17,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { useToast } from '@/components/ui/toast';
 import { formatDate } from '@/lib/utils';
 
 const STATUS_BADGE = {
@@ -26,10 +29,33 @@ const STATUS_BADGE = {
 };
 
 export default function DashboardPage() {
+  const { toast } = useToast();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [tab, setTab] = useState('upcoming');
+  const [copiedId, setCopiedId] = useState('');
+
+  async function handleCopyLink(ev) {
+    const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || window.location.origin).replace(/\/$/, '');
+    const url = `${baseUrl}/event/${ev.slug}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedId(ev.id);
+      toast({
+        title: 'Public link copied',
+        description: url,
+        variant: 'success',
+      });
+      setTimeout(() => setCopiedId((prev) => (prev === ev.id ? '' : prev)), 2000);
+    } catch {
+      toast({
+        title: 'Could not copy link',
+        description: 'Open the public event page and copy the URL from your browser.',
+        variant: 'error',
+      });
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -232,11 +258,34 @@ export default function DashboardPage() {
                             </Button>
                           </Link>
                           {ev.status === 'PUBLISHED' ? (
-                            <Link href={`/event/${ev.slug}`} target="_blank">
-                              <Button variant="ghost" size="sm" className="gap-1 text-[#EA580C]">
-                                <ExternalLink className="h-3.5 w-3.5" />
+                            <>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleCopyLink(ev)}
+                                aria-label="Copy Public Link"
+                                title="Copy Public Link"
+                                className="text-slate-600 hover:text-slate-900"
+                              >
+                                {copiedId === ev.id ? (
+                                  <Check className="h-3.5 w-3.5 text-emerald-600" />
+                                ) : (
+                                  <Copy className="h-3.5 w-3.5" />
+                                )}
                               </Button>
-                            </Link>
+                              <Link href={`/event/${ev.slug}`} target="_blank">
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="gap-1 text-[#EA580C]"
+                                  aria-label="Open Public Page"
+                                  title="Open Public Page"
+                                >
+                                  <ExternalLink className="h-3.5 w-3.5" />
+                                </Button>
+                              </Link>
+                            </>
                           ) : null}
                         </div>
                       </div>

@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { LayoutDashboard, PlusCircle, Settings, LogOut, Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { SiteFooter } from '@/components/layout/SiteFooter';
 import { BrandLogo } from '@/components/layout/BrandLogo';
 import { useToast } from '@/components/ui/toast';
 import { cn } from '@/lib/utils';
@@ -145,7 +144,39 @@ export function DashboardShell({ organization, children }) {
       </header>
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">{children}</main>
-      <SiteFooter compact />
+
+      <footer className="border-t border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-3 px-4 py-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:px-6">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+              Session Active
+            </span>
+            <span className="font-medium text-slate-800">
+              {organization?.name || 'Organizer Workspace'}
+            </span>
+            <span className="hidden sm:inline text-slate-300">•</span>
+            <span className="hidden sm:inline text-slate-500">
+              EventCraft Studio
+            </span>
+          </div>
+
+          <nav className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs font-medium text-slate-600">
+            <Link href="/dashboard" className="hover:text-[#EA580C] transition-colors">
+              Overview
+            </Link>
+            <Link href="/dashboard/events/new" className="hover:text-[#EA580C] transition-colors">
+              + New Event
+            </Link>
+            <Link href="/dashboard/settings" className="hover:text-[#EA580C] transition-colors">
+              Org Profile
+            </Link>
+            <Link href="/" className="hover:text-slate-900 transition-colors">
+              Public Site ↗
+            </Link>
+          </nav>
+        </div>
+      </footer>
     </div>
   );
 }
