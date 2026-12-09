@@ -1,3 +1,5 @@
+import { cn } from '@/lib/utils';
+
 export function BrandLogo({ size = 32, showText = true, textClassName = 'text-lg' }) {
   return (
     <span className="inline-flex items-center gap-2.5">
@@ -9,7 +11,7 @@ export function BrandLogo({ size = 32, showText = true, textClassName = 'text-lg
         className="shrink-0 rounded-lg"
       />
       {showText ? (
-        <span className={`font-heading font-bold tracking-tight text-slate-900 ${textClassName}`}>
+        <span className={cn('font-heading font-bold tracking-tight text-slate-900', textClassName)}>
           EventCraft
         </span>
       ) : null}
