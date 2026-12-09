@@ -74,6 +74,10 @@ export function PublicRegForm({ event, categories, overallRemaining, accentColor
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (uploadingField) {
+      toast({ title: 'Upload in progress', description: 'Please wait for your file upload to finish.', variant: 'info' });
+      return;
+    }
     setServerError('');
     setFieldErrors({});
 
@@ -322,10 +326,15 @@ export function PublicRegForm({ event, categories, overallRemaining, accentColor
             <Button
               type="submit"
               className="w-full"
-              disabled={submitting}
+              disabled={submitting || Boolean(uploadingField)}
               style={{ backgroundColor: accentColor }}
             >
-              {submitting ? (
+              {uploadingField ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Uploading file...
+                </>
+              ) : submitting ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
                   Confirming Registration...

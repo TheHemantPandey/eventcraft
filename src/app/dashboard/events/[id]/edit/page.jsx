@@ -141,7 +141,8 @@ export default function EditEventStudioPage({ params }) {
 
   function copyPublicUrl() {
     if (!event) return;
-    const url = `${window.location.origin}/event/${event.slug}`;
+    const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || window.location.origin).replace(/\/$/, '');
+    const url = `${baseUrl}/event/${event.slug}`;
     navigator.clipboard.writeText(url);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);

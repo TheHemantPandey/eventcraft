@@ -163,25 +163,36 @@ After running `npx prisma db seed`, the following accounts and sample event are 
 
 ## Features Completed
 
-### Core Platform
-- **Organization Authentication & Tenant Isolation:** Sign up with logo upload, login/logout, `httpOnly` JWT cookies, edge middleware protection, and strict server-side `organizationId` checks on all dashboard/event APIs.
-- **Organization Dashboard:** KPI cards (total events, active events, total registrations), upcoming/past event tabs, recent registrations feed, and quick event creation.
-- **Event Creation & Ticketing:** 3-step wizard (basic details, `ONLINE` / `OFFLINE` mode, Cloudinary banner/logo/gallery + promo video, multiple free ticket categories with per-tier capacity and registration start/end dates).
-- **No-Code Landing Page Studio:** 2 selectable templates (*Modern Summit* and *Minimal Editorial*), custom colors and fonts, hero & highlights editor, 7 modular sections (*About*, *Schedule*, *Speakers*, *Sponsors*, *Venue*, *FAQs*, *Contact*) with drag-and-drop + button reordering, and an **instant split-screen live preview** (Desktop & Mobile viewports + full-screen modal).
-- **Dynamic Registration Form Builder:** 1-click field presets, mandatory/optional toggles, 10 field types (including Cloudinary file upload), custom options, and min/max validation rules enforced on both client and server.
-- **Public Event Page & Atomic Registration:** Unauthenticated `/event/[slug]` page with live remaining seat counts, automatic sold-out/expired gating, duplicate email prevention (`409 Conflict`), atomic `prisma.$transaction` booking, unique registration IDs, non-blocking Resend confirmation emails, and downloadable QR code tickets.
-- **Event Management Dashboard:** Per-event seat stats, daily registrations trend chart, attendee search (name/email/phone/ID), ticket & date filters, full response modal, RFC-4180 CSV export, and lifecycle actions (publish, unpublish, close registrations, cancel, delete).
-- **Platform Admin Panel (`/admin`):** Separate admin login, platform-wide metrics, activate/deactivate organizations, and take down/restore events.
-- **Unit Tests:** Vitest suite covering dynamic Zod validation, seat availability calculation, and CSV formatting.
+### Core Modules (1–9 + 11)
+1. **Organization Registration & Authentication (Module 1):** Sign up with logo upload, login/logout, `httpOnly` JWT cookies (`ec_org_token`), edge middleware protection, and strict server-side `organizationId` ownership checks on all dashboard/event APIs.
+2. **Organization Dashboard (Module 2):** KPI cards (total events, active events, total registrations), upcoming/past event tabs, recent registrations feed, and quick event creation.
+3. **Event Creation (Module 3):** 3-step wizard with basic details, `ONLINE` / `OFFLINE` mode, organizer/contact info, and Cloudinary banner/logo media.
+4. **Landing Page Builder (Module 4):** Custom headings/highlights/banners, 7 modular sections (*About*, *Schedule*, *Speakers*, *Sponsors*, *Venue*, *FAQs*, *Contact*) with add/remove/enable/reorder, custom colors & fonts, and an **instant split-screen live preview** (Desktop & Mobile viewports + full-screen modal).
+5. **Dynamic Registration Form Builder (Module 5):** 1-click field presets, mandatory/optional toggles, all 9 core field types (`short_text`, `long_text`, `email`, `phone`, `number`, `dropdown`, `radio`, `checkbox`, `date`), custom options, and client/server Zod validation.
+6. **Ticket Categories & Capacity (Module 6):** Multiple free ticket categories with per-tier capacity, overall event limit, registration start/end dates, public remaining seat counts, and automatic close when sold out or expired.
+7. **Publishing & Public Link (Module 7):** Unique readable `/event/[slug]` public URLs accessible without login, with publish/unpublish/close controls.
+8. **Participant Registration (Module 8):** Saves all dynamic fields, generates unique `registrationCode`, stores chosen ticket tier, displays confirmation page, and sends non-blocking Resend confirmation emails.
+9. **Event Management Dashboard (Module 9):** Per-event seat stats, attendee search (name/email/phone/ID), ticket & date range filters (`dateFrom` / `dateTo`), full response modal, RFC-4180 CSV export, and lifecycle actions (edit, publish/unpublish, close registrations, cancel, delete).
+10. **UI/UX (Module 11):** Responsive mobile/tablet/desktop layout, client & server Zod validation, loading skeletons, empty states, toast notifications, and step-by-step creation wizard.
+
+### Bonus Features (7/7)
+1. **Platform Admin Panel (Module 10):** Separate `/admin/login` (`ec_admin_token`), platform-wide KPIs, activate/deactivate organizations, and take down/restore events.
+2. **Downloadable QR Code Ticket:** Client-generated PNG QR pass with download & print support on `/event/[slug]/confirmation/[code]`.
+3. **Drag-and-Drop Section Reordering:** Powered by `@dnd-kit/core` and `@dnd-kit/sortable` alongside up/down buttons.
+4. **2nd Landing Page Template:** *Minimal Editorial* alongside *Modern Summit*.
+5. **Registrations-Over-Time Chart:** Interactive `recharts` area chart on the Event Management Dashboard.
+6. **File-Upload Form Field & Custom Validation Rules:** Cloudinary `file` field type plus `minLength`, `maxLength`, `min`, and `max` rules, plus multi-image gallery & promo video link.
+7. **Automated Unit Tests:** Vitest suite (`tests/core.test.js`) covering dynamic Zod validation, seat availability calculation, and RFC-4180 CSV formatting.
 
 ### Skipped / Known Issues
-- **Features Skipped:** None — all Core and additional platform features are implemented.
-- **Known Issues:** If `RESEND_API_KEY` is omitted or using Resend's onboarding sandbox domain for unverified recipient emails, email delivery logs a non-blocking warning while registration and QR ticket generation still succeed.
+- **Features Skipped:** None — all 9 Core modules, Module 11 UI/UX, and all 7 Bonus features are implemented.
+- **Known Issues:** None.
 
 ---
 
 ## Assumptions Made
 1. **Free Registrations Only:** All ticket categories are free; no payment gateway is required.
 2. **Locked Core Participant Fields:** `Full Name`, `Email Address`, and `Phone Number` are locked as mandatory fields in the Dynamic Form Builder so attendee search, confirmation emails, and duplicate-registration checks always have reliable data.
-3. **One Registration Per Email Per Event:** Enforced via `@@unique([eventId, participantEmail])` to prevent duplicate ticket hoarding.
-4. **Event Modes:** Events support `ONLINE` and `OFFLINE` modes cleanly.
+3. **One Registration Per Email Per Event:** Enforced via `@@unique([eventId, participantEmail])` (`409 Conflict`) to prevent duplicate ticket hoarding.
+4. **Non-Blocking Email Delivery:** Resend confirmation emails are wrapped in a `try/catch` so missing `RESEND_API_KEY` or sandbox domain restrictions in local/demo environments never block registration or QR ticket generation.
+5. **Event Modes:** Events support `ONLINE` and `OFFLINE` modes cleanly.
