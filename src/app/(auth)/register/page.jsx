@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { ImageUploadField } from '@/components/ui/image-upload';
+import { BrandLogo } from '@/components/layout/BrandLogo';
 import { useToast } from '@/components/ui/toast';
 
 export default function RegisterPage() {
@@ -88,8 +89,8 @@ export default function RegisterPage() {
 
         <Card>
           <CardHeader>
-            <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-lg bg-[#EA580C] text-white font-bold text-sm">
-              EC
+            <div className="mb-2">
+              <BrandLogo size={34} showText={false} />
             </div>
             <CardTitle className="text-2xl">Register Your Organization</CardTitle>
             <CardDescription>

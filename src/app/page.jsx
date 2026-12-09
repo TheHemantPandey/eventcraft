@@ -2,19 +2,15 @@ import Link from 'next/link';
 import { ArrowRight, CalendarDays, Layers, Ticket, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SiteFooter } from '@/components/layout/SiteFooter';
+import { BrandLogo } from '@/components/layout/BrandLogo';
 
 export default function HomePage() {
   return (
     <div className="min-h-screen bg-[#FAFAF9] text-slate-900 flex flex-col">
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-sm">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EA580C] text-white font-bold text-sm">
-              EC
-            </span>
-            <span className="font-heading text-lg font-bold tracking-tight text-slate-900">
-              EventCraft
-            </span>
+          <Link href="/">
+            <BrandLogo />
           </Link>
 
           <nav className="flex items-center gap-2 sm:gap-3">

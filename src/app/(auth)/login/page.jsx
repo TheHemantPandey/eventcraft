@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { BrandLogo } from '@/components/layout/BrandLogo';
 import { useToast } from '@/components/ui/toast';
 
 export default function LoginPage() {
@@ -70,8 +71,8 @@ export default function LoginPage() {
 
         <Card>
           <CardHeader>
-            <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-lg bg-[#EA580C] text-white font-bold text-sm">
-              EC
+            <div className="mb-2">
+              <BrandLogo size={34} showText={false} />
             </div>
             <CardTitle className="text-2xl">Organization Sign In</CardTitle>
             <CardDescription>

@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { LayoutDashboard, PlusCircle, Settings, LogOut, Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SiteFooter } from '@/components/layout/SiteFooter';
+import { BrandLogo } from '@/components/layout/BrandLogo';
 import { useToast } from '@/components/ui/toast';
 import { cn } from '@/lib/utils';
 
@@ -41,13 +42,8 @@ export function DashboardShell({ organization, children }) {
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-6">
-            <Link href="/dashboard" className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EA580C] text-white font-bold text-sm">
-                EC
-              </span>
-              <span className="font-heading text-lg font-bold tracking-tight">
-                EventCraft
-              </span>
+            <Link href="/dashboard">
+              <BrandLogo />
             </Link>
 
             <nav className="hidden md:flex items-center gap-1">

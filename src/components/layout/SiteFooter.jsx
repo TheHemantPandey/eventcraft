@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { BrandLogo } from '@/components/layout/BrandLogo';
 
 export function SiteFooter({ compact = false }) {
   return (
@@ -8,18 +9,13 @@ export function SiteFooter({ compact = false }) {
           compact ? 'py-4' : 'py-8'
         }`}
       >
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#EA580C] text-xs font-bold text-white">
-            EC
-          </span>
-          <div>
-            <p className="font-heading text-sm font-bold text-slate-900">EventCraft</p>
-            {!compact ? (
-              <p className="text-xs text-slate-500">
-                No-code event pages, ticketing &amp; attendee management.
-              </p>
-            ) : null}
-          </div>
+        <div className="flex flex-col items-center sm:items-start">
+          <BrandLogo size={28} textClassName="text-sm" />
+          {!compact ? (
+            <p className="mt-1 text-xs text-slate-500">
+              No-code event pages, ticketing &amp; attendee management.
+            </p>
+          ) : null}
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-5 text-xs font-medium text-slate-600">
