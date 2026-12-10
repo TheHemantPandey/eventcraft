@@ -9,8 +9,15 @@
 
 EventCraft is a full-stack multi-tenant event management and registration platform where organizations sign up, create events, design custom no-code event landing pages, build dynamic registration forms, manage free ticket categories with capacity limits, and track attendees from a unified dashboard.
 
-- **Live Deployment:** [https://eventcraft.hemantpandey.in/](https://eventcraft.hemantpandey.in/)
-- **Author & Portfolio:** Hemant Pandey ([https://hemantpandey.in/](https://hemantpandey.in/))
+## 🔗 Quick Links & Demo Access
+
+| Resource | Link / Credentials |
+|---|---|
+| **Live Deployed App** | [https://eventcraft.hemantpandey.in](https://eventcraft.hemantpandey.in) |
+| **3–5 Min Video Walkthrough** | [https://youtu.be/eWg-UU-Uv7U](https://youtu.be/eWg-UU-Uv7U) |
+| **Organization Demo Account (`/login`)** | `org@craftlabs.in` / `CraftLabs@123` |
+| **Platform Admin Demo Account (`/admin/login`)** | `admin@eventcraft.dev` / `Admin@123` |
+| **Author & Portfolio** | Hemant Pandey ([https://hemantpandey.in/](https://hemantpandey.in/)) |
 
 ---
 
@@ -34,7 +41,7 @@ EventCraft is a full-stack multi-tenant event management and registration platfo
 
 | Layer | Choice | Why We Chose It |
 |---|---|---|
-| **Framework & Language** | **Next.js (App Router, JavaScript)** | Unified full-stack framework combining React UI, server-rendered public event pages (`/event/[slug]`), and RESTful API route handlers in one clean codebase. |
+| **Framework & Language** | **Next.js (App Router, JavaScript `.js`/`.jsx`)** | Unified full-stack framework combining React UI, server-rendered public event pages (`/event/[slug]`), and RESTful API route handlers in one clean codebase. |
 | **Database & ORM** | **PostgreSQL + Prisma (`6.19.3`)** | Relational integrity for organizations, events, ticket tiers, and registrations (`@@unique`, foreign keys, atomic `$transaction`), paired with native PostgreSQL `Json` columns for flexible landing page layouts, dynamic form schemas, and custom attendee responses. |
 | **Authentication & Security** | **JWT (`jose`) + `bcryptjs` + Edge Middleware** | Stateless `httpOnly`, `SameSite=Lax` cookies (`ec_org_token` for organizations, `ec_admin_token` for platform admin), edge route guards in `src/middleware.js`, and strict server-side `organizationId` ownership checks on every protected API route. |
 | **UI & Styling** | **Tailwind CSS + `shadcn/ui` + Lucide** | Accessible, responsive component primitives styled with a clean Warm Stone & Crisp Ink design system across mobile, tablet, and desktop. |
@@ -55,7 +62,7 @@ EventCraft is a full-stack multi-tenant event management and registration platfo
 
 ### 2. Clone & Install
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/TheHemantPandey/eventcraft.git
 cd eventcraft
 npm install
 ```
