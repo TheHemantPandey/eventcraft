@@ -12,7 +12,7 @@ export function PublicEventTopBar({ slug, organization }) {
   const [copied, setCopied] = useState(false);
 
   async function handleShare() {
-    const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || window.location.origin).replace(/\/$/, '');
+    const baseUrl = window.location.origin.replace(/\/$/, '');
     const url = `${baseUrl}/event/${slug}`;
     try {
       await navigator.clipboard.writeText(url);

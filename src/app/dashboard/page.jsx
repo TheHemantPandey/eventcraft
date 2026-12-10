@@ -37,7 +37,7 @@ export default function DashboardPage() {
   const [copiedId, setCopiedId] = useState('');
 
   async function handleCopyLink(ev) {
-    const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || window.location.origin).replace(/\/$/, '');
+    const baseUrl = window.location.origin.replace(/\/$/, '');
     const url = `${baseUrl}/event/${ev.slug}`;
     try {
       await navigator.clipboard.writeText(url);
