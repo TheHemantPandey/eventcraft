@@ -8,6 +8,7 @@ export function ImageUploadField({
   value,
   onChange,
   onUploadingChange,
+  onFileSelect,
   folder = 'eventcraft/uploads',
   label = 'Upload image',
   accept = 'image/jpeg,image/png,image/webp,image/gif',
@@ -20,6 +21,27 @@ export function ImageUploadField({
     if (!file) return;
 
     setError('');
+
+    if (onFileSelect) {
+      const allowedTypes = accept
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean);
+      if (allowedTypes.length > 0 && !allowedTypes.includes(file.type)) {
+        setError('Unsupported file type. Allowed: JPG, PNG, WEBP, GIF.');
+        e.target.value = '';
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        setError('File size exceeds 5MB limit.');
+        e.target.value = '';
+        return;
+      }
+      onFileSelect(file);
+      e.target.value = '';
+      return;
+    }
+
     setUploading(true);
     onUploadingChange?.(true);
     try {
@@ -55,8 +77,12 @@ export function ImageUploadField({
             className="h-14 w-14 rounded-md object-cover border border-slate-200 bg-white"
           />
           <div className="min-w-0 max-w-[200px]">
-            <p className="truncate text-xs font-medium text-slate-700">Uploaded</p>
-            <p className="truncate font-mono text-[11px] text-slate-500">{value}</p>
+            <p className="truncate text-xs font-medium text-slate-700">
+              {value.startsWith('blob:') ? 'Selected' : 'Uploaded'}
+            </p>
+            <p className="truncate font-mono text-[11px] text-slate-500">
+              {value.startsWith('blob:') ? 'Uploads on account creation' : value}
+            </p>
           </div>
           <Button
             type="button"

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
@@ -21,7 +21,14 @@ export default function RegisterPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [serverError, setServerError] = useState('');
-  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [logoFile, setLogoFile] = useState(null);
+  const [logoPreview, setLogoPreview] = useState('');
+
+  useEffect(() => {
+    return () => {
+      if (logoPreview) URL.revokeObjectURL(logoPreview);
+    };
+  }, [logoPreview]);
 
   const {
     register,
@@ -41,13 +48,20 @@ export default function RegisterPage() {
     },
   });
 
-  const logoUrl = watch('logoUrl');
+  function handleLogoSelect(file) {
+    if (logoPreview) URL.revokeObjectURL(logoPreview);
+    setLogoFile(file);
+    setLogoPreview(URL.createObjectURL(file));
+  }
+
+  function handleLogoClear() {
+    if (logoPreview) URL.revokeObjectURL(logoPreview);
+    setLogoFile(null);
+    setLogoPreview('');
+    setValue('logoUrl', '', { shouldValidate: true });
+  }
 
   async function onSubmit(values) {
-    if (uploadingLogo) {
-      toast({ title: 'Upload in progress', description: 'Wait for your logo upload to finish.', variant: 'info' });
-      return;
-    }
     setServerError('');
     try {
       const res = await fetch('/api/auth/register', {
@@ -62,7 +76,47 @@ export default function RegisterPage() {
         toast({ title: 'Registration failed', description: msg, variant: 'error' });
         return;
       }
-      toast({ title: 'Account created!', description: 'Welcome to EventCraft.', variant: 'success' });
+
+      if (logoFile) {
+        try {
+          const formData = new FormData();
+          formData.append('file', logoFile);
+          formData.append('folder', 'eventcraft/logos');
+
+          const uploadRes = await fetch('/api/upload', {
+            method: 'POST',
+            body: formData,
+          });
+          const uploadData = await uploadRes.json();
+          if (!uploadRes.ok || !uploadData.url) {
+            throw new Error(uploadData.error || 'Logo upload failed');
+          }
+
+          const patchRes = await fetch('/api/auth/me', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: values.name,
+              phone: values.phone,
+              logoUrl: uploadData.url,
+              description: values.description || '',
+            }),
+          });
+          if (!patchRes.ok) {
+            throw new Error('Could not save organization logo');
+          }
+          toast({ title: 'Account created!', description: 'Welcome to EventCraft.', variant: 'success' });
+        } catch {
+          toast({
+            title: 'Account created',
+            description: 'Your logo could not be uploaded right now. You can add it later in Settings.',
+            variant: 'info',
+          });
+        }
+      } else {
+        toast({ title: 'Account created!', description: 'Welcome to EventCraft.', variant: 'success' });
+      }
+
       router.push('/dashboard');
       router.refresh();
     } catch {
@@ -160,9 +214,9 @@ export default function RegisterPage() {
               <div className="space-y-1.5">
                 <Label>Organization Logo</Label>
                 <ImageUploadField
-                  value={logoUrl}
-                  onChange={(url) => setValue('logoUrl', url, { shouldValidate: true })}
-                  onUploadingChange={setUploadingLogo}
+                  value={logoPreview}
+                  onChange={handleLogoClear}
+                  onFileSelect={handleLogoSelect}
                   folder="eventcraft/logos"
                   label="Upload organization logo (PNG, JPG, WEBP)"
                 />
